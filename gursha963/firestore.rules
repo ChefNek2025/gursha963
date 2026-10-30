@@ -1,0 +1,44 @@
+rules_version = '2';
+// Gursha 9·6·3 — Firestore rules
+// Replace hailu.nekatibeb2025@gmail.com with the Google account that approves stories (same as ADMIN_EMAIL in index.html).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == "hailu.nekatibeb2025@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+    function isMe(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function validStory() {
+      let d = request.resource.data;
+      return d.name is string && d.name.size() >= 1 && d.name.size() <= 30
+        && d.text is string && d.text.size() >= 20 && d.text.size() <= 600
+        && d.stars is int && d.stars >= 1 && d.stars <= 5
+        && d.status == "pending";
+    }
+
+    // Approved stories: everyone can read, only Chef Nek writes
+    match /stories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Story submissions: each person writes their own (always as "pending"); Chef Nek reads and approves all
+    match /submissions/{uid} {
+      allow read: if isMe(uid) || isAdmin();
+      allow create, update: if isAdmin() || (isMe(uid) && validStory());
+      allow delete: if isAdmin();
+    }
+
+    // Personal backup for people who sign in with Google: private to that person
+    match /users/{uid} {
+      allow read: if isMe(uid);
+      allow write: if isMe(uid)
+        && request.resource.data.state is string
+        && request.resource.data.state.size() < 900000;
+    }
+  }
+}

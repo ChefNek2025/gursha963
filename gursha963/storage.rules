@@ -1,0 +1,21 @@
+rules_version = '2';
+// Gursha 9·6·3 — Storage rules for story photos and videos
+// Replace hailu.nekatibeb2025@gmail.com with the same admin email as in firestore.rules.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == "hailu.nekatibeb2025@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+
+    match /media/{uid}/{file} {
+      allow read: if true;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.size < 21 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*') || request.resource.contentType.matches('video/.*'));
+      allow delete: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+    }
+  }
+}

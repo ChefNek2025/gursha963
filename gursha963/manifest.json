@@ -1,0 +1,20 @@
+{
+  "name": "Gursha 9·6·3 by Chef Nek",
+  "short_name": "Gursha",
+  "description": "Eat the way you always eat. Just count your gursha: 9 for breakfast, 6 for lunch, 3 for dinner.",
+  "id": "/",
+  "start_url": "/?source=homescreen",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2f5a3a",
+  "theme_color": "#2f5a3a",
+  "lang": "en",
+  "categories": ["health", "lifestyle", "food"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
