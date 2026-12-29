@@ -320,6 +320,11 @@ nav button[aria-current="true"]{color:var(--bg);background:var(--ink)}
 .sheet .wtrow input{flex:1;min-width:0}
 .sheet .wtrow select{width:84px;flex:none}
 .sheet .err{font-size:14px;font-weight:700;color:var(--red)}
+/* invite-only: while locked, only the gate shows */
+#gate #chForm[hidden]{display:none!important}
+#gate{background:var(--bg);z-index:28;place-items:center;backdrop-filter:none}
+body.locked .app,body.locked nav,body.locked .overlay:not(#gate){display:none!important}
+.exitem .mini2{width:auto;height:auto;font-size:13px;color:var(--bg);background:var(--accent);border-radius:999px;padding:8px 12px;line-height:1.3;font-weight:700}
 .obplate{display:flex;justify-content:center;gap:14px;font-family:var(--f-display);font-weight:800}
 .obplate div{display:flex;flex-direction:column;align-items:center;font-size:36px;line-height:1}
 .obplate span{font-size:11px;font-family:var(--f-body);color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
@@ -549,23 +554,18 @@ nav button{font-size:12px;font-weight:800}
     </div>
     <div class="card" id="chAdmin" hidden>
       <div class="row" style="justify-content:space-between"><span class="label">Chef Nek · challenge follow-up</span><span class="chip" id="chCount">0 people</span></div>
-      <div class="note">Only you see this. People appear here after they join with your code and agree to share.</div>
-      <div class="field"><label for="chSet">Challenge code</label><div class="row" style="flex-wrap:nowrap"><input id="chSet" maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="e.g. GURSHA10" style="min-width:0"><button class="chip primary" id="chSetGo">Save</button></div></div>
+      <div class="note">Only you see this. Make one code per person. A code opens the app, joins the challenge, and works for one Google account only.</div>
+      <div class="field"><label for="invNames">Who is it for?</label><input id="invNames" maxlength="600" autocomplete="off" placeholder="One name, or several: Selam, Dawit, Hana"></div>
+      <button class="btn main" id="invGo" style="flex:none">Create code</button>
       <div class="note" id="chMsg"></div>
+      <div class="exlist" id="invList"></div>
       <div class="exlist" id="chList"></div>
     </div>
     <div class="card" id="chBox" hidden>
-      <span class="label">Join a challenge</span>
-      <div id="chOut">
-        <div class="note" id="chNeed">Sign in with Google first, then join with the code Chef Nek gave you.</div>
-        <form id="chForm" style="display:flex;flex-direction:column;gap:12px">
-          <div class="field"><label for="chCode">Challenge code</label><input id="chCode" maxlength="20" autocapitalize="characters" autocomplete="off"></div>
-          <div class="field"><label for="chName">First name</label><input id="chName" maxlength="30" autocomplete="given-name"></div>
-          <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" id="chOk" style="width:20px;height:20px;flex:none;accent-color:var(--accent)"><span>I agree to share my first name, streak, days logged and the last day I logged with Chef Nek. My weight, age, gender and bite counts are not shared.</span></label>
-          <button class="btn main" type="submit" id="chJoin">Join</button>
-        </form>
-      </div>
-      <div id="chIn" hidden><p style="margin:0 0 10px" id="chInTxt"></p><button class="chip warn" id="chLeave">Leave and stop sharing</button></div>
+      <span class="label">My challenge</span>
+      <p style="margin:0" id="chInTxt"></p>
+      <button class="chip warn" id="chLeave" style="align-self:flex-start">Leave the challenge</button>
+      <div class="note" id="chLeaveNote" hidden>Leaving stops sharing and closes the app for you. You can come back with the same code. Tap again to leave.</div>
     </div>
     <div class="card" id="acctBox" hidden>
       <span class="label">Backup and sync</span>
@@ -593,6 +593,25 @@ nav button{font-size:12px;font-weight:800}
   <button data-p="stories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Stories</button>
   <button data-p="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Plan</button>
 </div></nav>
+
+<div class="overlay" id="gate" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="gT">
+    <div class="tilet"></div>
+    <img src="/icons/welcome.jpg" alt="A man feeds a laughing woman a gursha" width="900" height="476" style="width:100%;height:auto;border-radius:18px;display:block">
+    <h2 id="gT">Join with your code</h2>
+    <p style="margin:0" id="gTxt">Checking…</p>
+    <div class="err" id="gInApp" hidden>You're inside another app, where Google sign-in may not work. Open www.gursha963bites.com in Safari or Chrome.</div>
+    <button class="go" type="button" id="gIn" hidden>Sign in with Google</button>
+    <form id="chForm" hidden style="display:flex;flex-direction:column;gap:12px">
+      <div class="field"><label for="chCode">Your code</label><input id="chCode" maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="e.g. ABCD-2345"></div>
+      <div class="field"><label for="chName">First name</label><input id="chName" maxlength="30" autocomplete="given-name"></div>
+      <label><input type="checkbox" id="chOk"><span>I agree to share my first name, streak, days logged and the last day I logged with Chef Nek. My weight, age, gender and bite counts are not shared.</span></label>
+      <div class="err" id="gErr" role="alert" hidden></div>
+      <button class="go" type="submit" id="chJoin">Join the challenge</button>
+    </form>
+    <button class="chip" type="button" id="gOut" hidden style="align-self:center">Use a different Google account</button>
+  </div>
+</div>
 
 <div class="overlay" id="onboard" hidden>
   <div class="sheet" role="dialog" aria-labelledby="obT">
@@ -714,6 +733,7 @@ const LINKS={
   tiktokName:"@ingrediology19"
 };
 const FOLLOW_REQUIRED=true;              // set to false before submitting to an app store
+const APP_URL="www.gursha963bites.com";  // the address in the invite message
 const WEIGHT_REQUIRED=false;             // set to true to make weight a required answer at registration
 /* Firebase: paste the config from Firebase console > Project settings > Your apps > Web app */
 const FIREBASE_CONFIG={
@@ -919,7 +939,7 @@ $("hungryBtn").onclick=()=>$("hungrySheet").hidden=false;$("hClose").onclick=()=
 /* streaks */
 function logged(d){return !!d&&d.b>0&&d.l>0&&d.d>0}
 function inRhythm(d){return logged(d)&&d.b>=d.l&&d.l>=d.d}
-function streak(){let n=0;const t=new Date();if(logged(S.days[todayKey()]))n++;for(let i=1;i<400;i++){t.setDate(t.getDate()-1);if(logged(S.days[iso(t)]))n++;else break}return n}
+function streak(D=S.days){let n=0;const t=new Date();if(logged(D[todayKey()]))n++;for(let i=1;i<400;i++){t.setDate(t.getDate()-1);if(logged(D[iso(t)]))n++;else break}return n}
 function bestStreak(){const ks=Object.keys(S.days).sort();let best=0,cur=0,prev=null;ks.forEach(k=>{const ok=logged(S.days[k]);const cont=prev&&(new Date(k)-new Date(prev))===864e5;cur=ok?(cont?cur+1:1):0;if(!ok)cur=0;best=Math.max(best,cur);prev=k});return best}
 
 /* journey */
@@ -1201,7 +1221,7 @@ async function pullNow(u){
     c.updatedAt=d.data().updatedAt;S=mergeStates(S,c,S.owner!==u.uid)}
   S.owner=u.uid;S.updatedAt=Date.now();lastDay=daySig();store();pulledFor=u.uid;
   if(JSON.stringify([S.days,S.weights,S.profile])!==before){applySkin();renderAll();
-    if(S.profile&&!$("profSheet").hidden&&!pfEditing)showForms();else if(!S.profile&&$("onboard").hidden)showForms();
+    if(S.onboarded&&!$("onboard").hidden)showForms();else if(S.profile&&!$("profSheet").hidden&&!pfEditing)showForms();else if(!S.profile&&$("onboard").hidden)showForms();
     toast("Your data is synced from the cloud")}
   chalPush();sendState(u).then(()=>accountUI()).catch(()=>{})}
 document.addEventListener("visibilitychange",()=>{const u=signedIn();if(!document.hidden&&u)cloudPull(u)});
@@ -1234,47 +1254,86 @@ async function initStories(){if(S.localStory)myStory=S.localStory;renderStories(
 $("acctIn")&&($("acctIn").onclick=googleSignIn);$("acctOut")&&($("acctOut").onclick=signOutNow);
 
 /* ===== challenge: people opt in with a code; Chef Nek sees name, streak and days logged only ===== */
-let chRows=[],chSetCode="",unsubCh=null,chSent="";
-const normCode=v=>v.trim().toUpperCase().replace(/\s+/g,"");
+let chRows=[],invRows=[],unsubCh=null,unsubInv=null,chSent="",authKnown=false,chKnown=false;
+const normCode=v=>v.toUpperCase().replace(/[^A-Z0-9]/g,""),showCode=c=>c.length===8&&!/^GURSHA/.test(c)?c.slice(0,4)+"-"+c.slice(4):c;
+const ACCESS="gursha-access";
+const getAccess=()=>{try{return localStorage.getItem(ACCESS)}catch(e){return null}},setAccess=v=>{try{v?localStorage.setItem(ACCESS,v):localStorage.removeItem(ACCESS)}catch(e){}};
+/* Open for Chef Nek and for people who joined with a code. Offline, the last confirmed answer on this phone counts. */
+function gateUI(){const u=signedIn(),c=getAccess();
+  if(u&&(IS_OWNER||CHAL))setAccess(u.uid);else if(u&&chKnown&&c===u.uid)setAccess(null);
+  const open=!!(u&&(IS_OWNER||CHAL))||(!!c&&(!authKnown||(u&&c===u.uid&&!chKnown)));
+  document.body.classList.toggle("locked",!open);$("gate").hidden=open;if(open)return;
+  const wait=!authKnown||(u&&!chKnown),off=typeof firebase==="undefined"||!navigator.onLine;
+  $("gIn").hidden=wait||!!u;$("chForm").hidden=wait||!u;$("gOut").hidden=!u;
+  $("gInApp").hidden=!/musical_ly|BytedanceWebview|TikTok|Instagram|FBAN|FBAV/i.test(navigator.userAgent);
+  $("gTxt").textContent=wait?(off?"Connect to the internet to enter.":"Checking…"):u?`Signed in as ${u.email||"your Google account"}. Enter the code Chef Nek gave you.`:"Gursha 9·6·3 is open to challenge members only. Sign in with Google, then enter the code Chef Nek gave you."}
 const addDays=(k,n)=>{const t=new Date(k+"T12:00");t.setDate(t.getDate()+n);return iso(t)};
-function chStats(from){const ks=Object.keys(S.days).sort(),any=ks.filter(k=>{const d=S.days[k];return d.b+d.l+d.d>0}),full=ks.filter(k=>logged(S.days[k]));
-  return{streak:streak(),days:full.filter(k=>k>=from).length,last:any[any.length-1]||"",full:full[full.length-1]||""}}
-function chalUI(){const u=signedIn();$("chBox").hidden=!FB_READY||!FS;$("chNeed").hidden=!!u;$("chForm").hidden=!u;$("chOut").hidden=!!CHAL;$("chIn").hidden=!CHAL;if(!CHAL&&!$("chName").value&&S.profile&&S.profile.name)$("chName").value=S.profile.name;renderProfile();
+function chStats(from){const D=S.sample?Object.fromEntries(Object.entries(S.days).filter(([k,d])=>d.at)):S.days,ks=Object.keys(D).sort(),any=ks.filter(k=>{const d=D[k];return d.b+d.l+d.d>0}),full=ks.filter(k=>logged(D[k]));
+  return{streak:streak(D),days:full.filter(k=>k>=from).length,last:any[any.length-1]||"",full:full[full.length-1]||""}}
+function chalUI(){gateUI();$("chBox").hidden=!CHAL;
   if(CHAL)$("chInTxt").textContent=`You're in, ${CHAL.name}. Chef Nek can see your first name, streak, days logged and the last day you logged. Nothing else.`;
+  if(!CHAL&&!$("chName").value&&S.profile&&S.profile.name)$("chName").value=S.profile.name;renderProfile();
   $("chAdmin").hidden=!IS_OWNER;if(IS_OWNER)chAdminUI()}
-async function chalLoad(u){CHAL=null;chSent="";if(unsubCh){unsubCh();unsubCh=null}chRows=[];chSetCode="";chalUI();if(!u||u.isAnonymous)return;
-  try{const d=await FS.doc("challenge/"+u.uid).get();if(UID!==u.uid)return;CHAL=d.exists?d.data():null}catch(e){}
-  if(IS_OWNER){try{const c=await FS.doc("settings/challenge").get();chSetCode=c.exists?c.data().code||"":"";$("chSet").value=chSetCode}catch(e){}
-    if(!IS_OWNER||UID!==u.uid)return;
-    unsubCh=FS.collection("challenge").onSnapshot(q=>{chRows=q.docs.map(d=>({id:d.id,...d.data()}));chalUI()},()=>{$("chMsg").textContent="Can't load the list. Publish the new firestore.rules in Firebase, then reopen the app."})}
+async function chalCheck(u){const d=await FS.doc("challenge/"+u.uid).get();if(UID!==u.uid)return;
+  if(d.exists){CHAL=d.data();chKnown=true}else if(!(d.metadata&&d.metadata.fromCache)){CHAL=null;chKnown=true}}
+async function chalLoad(u){CHAL=null;chKnown=false;authKnown=true;chSent="";if(unsubCh){unsubCh();unsubCh=null}if(unsubInv){unsubInv();unsubInv=null}chRows=[];invRows=[];chalUI();if(!u||u.isAnonymous)return;
+  try{await chalCheck(u)}catch(e){if(navigator.onLine&&getAccess()!==u.uid)chKnown=true}
+  if(UID!==u.uid)return;
+  if(IS_OWNER){const bad=()=>{$("chMsg").textContent="Can't load your codes. Publish the new firestore.rules in Firebase, then reopen the app."},rows=q=>q.docs.map(d=>({id:d.id,...d.data()}));
+    unsubCh=FS.collection("challenge").onSnapshot(q=>{chRows=rows(q);chalUI()},bad);
+    unsubInv=FS.collection("invites").onSnapshot(q=>{invRows=rows(q);chalUI()},bad)}
   chalUI();chalPush()}
 function chalPush(){const u=signedIn();if(!CHAL||!u||pulledFor!==u.uid||S.owner!==u.uid)return;const st=chStats(CHAL.joinedAt),g=JSON.stringify(st);if(g===chSent)return;chSent=g;
-  FS.doc("challenge/"+u.uid).update({...st,updatedAt:Date.now()}).catch(e=>{chSent="";if(e&&(e.code==="not-found"||e.code==="permission-denied")){CHAL=null;chalUI()}})}
-$("chForm").addEventListener("submit",async e=>{e.preventDefault();const u=signedIn();if(!u)return;const code=normCode($("chCode").value),name=$("chName").value.trim().slice(0,30);
-  if(!code){toast("Enter the challenge code.");return}if(!name){toast("Enter your first name.");return}if(!$("chOk").checked){toast("Tick the box to agree to share.");return}
-  if(!navigator.onLine){toast("You're offline. Try again when you're connected.");return}
+  FS.doc("challenge/"+u.uid).update({...st,updatedAt:Date.now()}).catch(e=>{chSent="";if(e&&(e.code==="not-found"||e.code==="permission-denied"))chalCheck(u).then(chalUI).catch(()=>{})})}
+function gErr(m){$("gErr").textContent=m;$("gErr").hidden=!m}
+$("chForm").addEventListener("submit",async e=>{e.preventDefault();gErr("");const u=signedIn();if(!u)return;const code=normCode($("chCode").value),name=$("chName").value.trim().slice(0,30);
+  if(!code)return gErr("Enter your code.");if(!name)return gErr("Enter your first name.");if(!$("chOk").checked)return gErr("Tick the box to agree to share.");
+  if(!navigator.onLine)return gErr("You're offline. Try again when you're connected.");
   $("chJoin").disabled=true;const j=todayKey(),doc={name,code,...chStats(j),joinedAt:j,updatedAt:Date.now()};
-  try{await FS.doc("challenge/"+u.uid).set(doc);CHAL=doc;chSent="";chalUI();celebrate();chord();toast("You're in the challenge!")}
-  catch(err){toast(err&&err.code==="permission-denied"?"That code didn't work. Check it with Chef Nek.":"Couldn't join. Try again.")}
+  try{const b=FS.batch();b.update(FS.doc("invites/"+code),{usedBy:u.uid,usedAt:Date.now()});b.set(FS.doc("challenge/"+u.uid),doc);await b.commit();
+    CHAL=doc;chKnown=true;chSent="";if(!$("pfName").value)$("pfName").value=name;chalUI();celebrate();chord();toast("Welcome, "+name+"! You're in.")}
+  catch(err){gErr(err&&(err.code==="permission-denied"||err.code==="not-found")?"That code didn't work. It may be mistyped or already used. Ask Chef Nek for a new one.":"Couldn't join. Try again.")}
   $("chJoin").disabled=false});
+$("gIn").onclick=googleSignIn;$("gOut").onclick=()=>signOutNow();
+addEventListener("online",()=>{const u=signedIn();if(u&&!chKnown)chalLoad(u);else gateUI()});addEventListener("offline",gateUI);
 function chalName(name){const u=signedIn();if(!CHAL||!u||CHAL.name===name)return;FS.doc("challenge/"+u.uid).update({name,updatedAt:Date.now()}).then(()=>{CHAL.name=name;chalUI()}).catch(()=>{})}
 async function chalLeave(){const u=signedIn();if(!u||!CHAL)return true;try{await FS.doc("challenge/"+u.uid).delete();CHAL=null;$("chOk").checked=false;chalUI();return true}catch(e){toast("Couldn't leave. Check your connection and try again.");return false}}
-$("chLeave").onclick=async()=>{if(await chalLeave())toast("You left. Nothing is shared now.")};
-$("chSetGo").onclick=async()=>{const c=normCode($("chSet").value);if(c.length<4){toast("Use at least 4 letters or numbers.");return}
-  try{await FS.doc("settings/challenge").set({code:c,updatedAt:Date.now()});chSetCode=c;$("chSet").value=c;$("chMsg").textContent="";chalUI();toast("Code saved: "+c)}
-  catch(e){$("chMsg").textContent="Couldn't save. Publish the new firestore.rules in Firebase, then try again."}};
-function chAdminUI(){const t=todayKey(),y=addDays(t,-1),rows=chRows.filter(m=>m.code===chSetCode).map(m=>({...m,now:m.full>=y?m.streak:0,today:m.last>=t}));
+let leaveSure=false;
+$("chLeave").onclick=async()=>{if(!leaveSure){leaveSure=true;$("chLeaveNote").hidden=false;setTimeout(()=>{leaveSure=false;$("chLeaveNote").hidden=true},6000);return}
+  leaveSure=false;$("chLeaveNote").hidden=true;if(await chalLeave())toast("You left. Nothing is shared now.")};
+const ABC="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 32 letters and numbers, without the look-alikes I, O, 0 and 1
+function newCode(){return[...crypto.getRandomValues(new Uint8Array(8))].map(n=>ABC[n&31]).join("")}
+$("invGo").onclick=async()=>{const names=$("invNames").value.split(/[,\n]/).map(n=>n.trim().slice(0,30)).filter(Boolean).slice(0,30);
+  if(!names.length){toast("Type the person's name first.");return}$("invGo").disabled=true;
+  try{const b=FS.batch(),t=Date.now();names.forEach((n,i)=>b.set(FS.doc("invites/"+newCode()),{label:n,usedBy:null,createdAt:t+i}));await b.commit();$("invNames").value="";$("chMsg").textContent="";toast(names.length===1?"Code created for "+names[0]:names.length+" codes created")}
+  catch(e){$("chMsg").textContent="Couldn't create codes. Publish the new firestore.rules in Firebase, then try again."}
+  $("invGo").disabled=false};
+const inviteText=v=>`Hi ${v.label}! You're invited to the Gursha 9·6·3 challenge.
+
+1. Open ${APP_URL} in Safari or Chrome, not inside TikTok.
+2. Sign in with Google and enter your code: ${showCode(v.id)}
+3. Log your breakfast, lunch and dinner every day for 7 days.
+
+The code is only for you and works once. 9·6·3 is a rhythm, not a limit. If you're hungry, keep eating. For adults 18+. If you're pregnant or breastfeeding, have diabetes, or have ever had an eating disorder, check with your doctor before you join.`;
+async function copyText(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast("Couldn't copy on this phone.")}}
+let xSure=""; // kept outside the button, because the list redraws when someone logs a meal
+function xBtn(label,ask,run){const x=document.createElement("button");x.textContent="×";x.setAttribute("aria-label",label);if(xSure===label)x.style.color="var(--red)";
+  x.onclick=async()=>{if(xSure!==label){xSure=label;x.style.color="var(--red)";toast(ask);setTimeout(()=>{if(xSure===label){xSure="";chalUI()}},4000);return}xSure="";try{await run();toast("Removed")}catch(e){toast("Couldn't remove. Try again.")}};return x}
+function invUI(){const el=$("invList");el.innerHTML="";const inIds=new Set(chRows.map(m=>m.id));
+  invRows.filter(v=>!v.usedBy||!inIds.has(v.usedBy)).sort((a,b)=>a.createdAt-b.createdAt).forEach(v=>{const d=document.createElement("div");d.className="exitem";
+    d.innerHTML=`<span style="min-width:0;overflow-wrap:anywhere"><b>${esc(v.label)}</b> · <b style="letter-spacing:.06em">${esc(showCode(v.id))}</b><br><span class="note">${v.usedBy?"Left the challenge":"Not used yet"}</span></span>`;
+    if(!v.usedBy){const c=document.createElement("button");c.className="mini2";c.textContent="Copy invite";c.onclick=()=>copyText(inviteText(v),"Invite copied. Paste it in a message.");d.appendChild(c)}
+    d.appendChild(xBtn("Delete code for "+v.label,"Tap × again to delete this code",()=>FS.doc("invites/"+v.id).delete()));el.appendChild(d)})}
+function chAdminUI(){invUI();const t=todayKey(),y=addDays(t,-1),rows=chRows.map(m=>({...m,now:m.full>=y?m.streak:0,today:m.last>=t}));
   rows.sort((a,b)=>a.today-b.today||(a.last<b.last?-1:a.last>b.last?1:0));
   $("chCount").textContent=rows.length+(rows.length===1?" person":" people");const el=$("chList");el.innerHTML="";
-  if(!rows.length){el.innerHTML='<div class="note">'+(chSetCode?"No one has joined with this code yet.":"Save a code, then give it to your group.")+"</div>";return}
+  if(!rows.length){el.innerHTML='<div class="note">No one has joined yet.</div>';return}
   rows.forEach(m=>{const d=document.createElement("div");d.className="exitem";
     const when=m.today?"Logged today":m.last===y?"Last logged yesterday":m.last?"Last logged "+new Date(m.last+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}):"Nothing logged yet";
     d.innerHTML=`<span style="min-width:0;overflow-wrap:anywhere"><b>${esc(m.name)}</b><br><span class="note">${esc(m.now)}-day streak · ${esc(m.days)} full day${m.days===1?"":"s"}<br><b style="color:var(${m.today?"--green":"--red"})">${esc(when)}</b></span></span>`;
-    if(!m.today){const c=document.createElement("button");c.className="chip primary";c.style.cssText="width:auto;height:auto;font-size:13px;color:var(--bg);border-radius:999px;line-height:1.3";c.textContent="Copy reminder";
-      c.onclick=async()=>{try{await navigator.clipboard.writeText(`Hi ${m.name}, how is your day going? Don't forget to log your meals in the Gursha app. If you're hungry, eat. Every meal counts for your streak.`);toast("Reminder copied. Paste it in a message.")}catch(e){toast("Couldn't copy on this phone.")}};d.appendChild(c)}
-    const x=document.createElement("button");x.textContent="×";x.setAttribute("aria-label","Remove "+m.name);let sure=false;
-    x.onclick=async()=>{if(!sure){sure=true;x.style.color="var(--red)";toast("Tap × again to remove "+m.name);setTimeout(()=>{sure=false;x.style.color=""},3000);return}try{await FS.doc("challenge/"+m.id).delete();toast("Removed")}catch(e){toast("Couldn't remove. Try again.")}};
-    d.appendChild(x);el.appendChild(d)})}
+    if(!m.today){const c=document.createElement("button");c.className="mini2";c.textContent="Copy reminder";
+      c.onclick=()=>copyText(`Hi ${m.name}, how is your day going? Don't forget to log your meals in the Gursha app. If you're hungry, eat. Every meal counts for your streak.`,"Reminder copied. Paste it in a message.");d.appendChild(c)}
+    d.appendChild(xBtn("Remove "+m.name+" "+showCode(m.code),"Tap × again to remove "+m.name+" and close their app",async()=>{const b=FS.batch();b.delete(FS.doc("challenge/"+m.id));invRows.filter(v=>v.usedBy===m.id).forEach(v=>b.delete(FS.doc("invites/"+v.id)));await b.commit()}));el.appendChild(d)})}
 
 /* ===== install to home screen ===== */
 let deferredPrompt=null;
@@ -1296,7 +1355,7 @@ function renderAll(){renderToday();renderJourney();renderBadges();renderMe();ren
 applySkin();greet();
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{if(!S.skin){applySkin();renderAll()}});
 if(!S.onboarded)$("onboard").hidden=false;else if(!S.profile)openProfile();else if(!S.joined)openJoin();
-renderAll();initStories();
+renderAll();gateUI();initStories();
 })();
 </script>
 </body>

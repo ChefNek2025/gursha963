@@ -33,12 +33,17 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Challenge code: only Chef Nek can read or change it
-    match /settings/{id} {
-      allow read, write: if isAdmin();
+    // Invite codes: only Chef Nek can list, create or delete them.
+    // A signed-in person who knows an unused code can claim it, once, for themselves.
+    match /invites/{code} {
+      allow read, create, delete: if isAdmin();
+      allow update: if isAdmin() || (request.auth != null
+        && (resource.data.usedBy == null || resource.data.usedBy == request.auth.uid)
+        && request.resource.data.usedBy == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["usedBy", "usedAt"]));
     }
 
-    // Challenge members: people join with the code and share only these fields.
+    // Challenge members: people join with their own code and share only these fields.
     // Each person sees their own entry; Chef Nek sees all.
     function validMember() {
       let d = request.resource.data;
@@ -49,13 +54,14 @@ service cloud.firestore {
         && d.last is string && d.last.size() <= 10 && d.full is string && d.full.size() <= 10
         && d.joinedAt is string && d.joinedAt.size() == 10 && d.updatedAt is int;
     }
-    function codeOk() {
-      return request.resource.data.code == get(/databases/$(database)/documents/settings/challenge).data.code;
+    // The invite must belong to this person once the join is saved
+    function inviteOk(uid) {
+      return getAfter(/databases/$(database)/documents/invites/$(request.resource.data.code)).data.usedBy == uid;
     }
     match /challenge/{uid} {
       allow read: if isMe(uid) || isAdmin();
-      allow create: if isMe(uid) && validMember() && codeOk();
-      allow update: if isMe(uid) && validMember() && (request.resource.data.code == resource.data.code || codeOk());
+      allow create: if isMe(uid) && validMember() && inviteOk(uid);
+      allow update: if isMe(uid) && validMember() && (request.resource.data.code == resource.data.code || inviteOk(uid));
       allow delete: if isMe(uid) || isAdmin();
     }
 
