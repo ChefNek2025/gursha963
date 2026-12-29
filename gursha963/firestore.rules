@@ -33,6 +33,32 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Challenge code: only Chef Nek can read or change it
+    match /settings/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // Challenge members: people join with the code and share only these fields.
+    // Each person sees their own entry; Chef Nek sees all.
+    function validMember() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(["name", "code", "streak", "days", "last", "full", "joinedAt", "updatedAt"])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 30
+        && d.code is string && d.code.size() <= 20
+        && d.streak is int && d.streak >= 0 && d.days is int && d.days >= 0
+        && d.last is string && d.last.size() <= 10 && d.full is string && d.full.size() <= 10
+        && d.joinedAt is string && d.joinedAt.size() == 10 && d.updatedAt is int;
+    }
+    function codeOk() {
+      return request.resource.data.code == get(/databases/$(database)/documents/settings/challenge).data.code;
+    }
+    match /challenge/{uid} {
+      allow read: if isMe(uid) || isAdmin();
+      allow create: if isMe(uid) && validMember() && codeOk();
+      allow update: if isMe(uid) && validMember() && (request.resource.data.code == resource.data.code || codeOk());
+      allow delete: if isMe(uid) || isAdmin();
+    }
+
     // Personal backup for people who sign in with Google: private to that person
     match /users/{uid} {
       allow read: if isMe(uid);

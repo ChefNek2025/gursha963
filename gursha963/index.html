@@ -547,6 +547,26 @@ nav button{font-size:12px;font-weight:800}
       <div class="skins" id="skins"></div>
       <div class="setrow"><div><b>Sounds and vibration</b><div class="note">A soft tick on each bite</div></div><button class="switch" id="soundSw" aria-pressed="true" aria-label="Sounds and vibration"></button></div>
     </div>
+    <div class="card" id="chAdmin" hidden>
+      <div class="row" style="justify-content:space-between"><span class="label">Chef Nek · challenge follow-up</span><span class="chip" id="chCount">0 people</span></div>
+      <div class="note">Only you see this. People appear here after they join with your code and agree to share.</div>
+      <div class="field"><label for="chSet">Challenge code</label><div class="row" style="flex-wrap:nowrap"><input id="chSet" maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="e.g. GURSHA10" style="min-width:0"><button class="chip primary" id="chSetGo">Save</button></div></div>
+      <div class="note" id="chMsg"></div>
+      <div class="exlist" id="chList"></div>
+    </div>
+    <div class="card" id="chBox" hidden>
+      <span class="label">Join a challenge</span>
+      <div id="chOut">
+        <div class="note" id="chNeed">Sign in with Google first, then join with the code Chef Nek gave you.</div>
+        <form id="chForm" style="display:flex;flex-direction:column;gap:12px">
+          <div class="field"><label for="chCode">Challenge code</label><input id="chCode" maxlength="20" autocapitalize="characters" autocomplete="off"></div>
+          <div class="field"><label for="chName">First name</label><input id="chName" maxlength="30" autocomplete="given-name"></div>
+          <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px"><input type="checkbox" id="chOk" style="width:20px;height:20px;flex:none;accent-color:var(--accent)"><span>I agree to share my first name, streak, days logged and the last day I logged with Chef Nek. My weight, age, gender and bite counts are not shared.</span></label>
+          <button class="btn main" type="submit" id="chJoin">Join</button>
+        </form>
+      </div>
+      <div id="chIn" hidden><p style="margin:0 0 10px" id="chInTxt"></p><button class="chip warn" id="chLeave">Leave and stop sharing</button></div>
+    </div>
     <div class="card" id="acctBox" hidden>
       <span class="label">Backup and sync</span>
       <div class="note" id="acctTxt"></div>
@@ -983,7 +1003,7 @@ function toggleSound(){S.sound=!S.sound;save();renderMe();if(S.sound)tickSound(7
 $("soundSw").onclick=toggleSound;$("soundBtn").onclick=toggleSound;
 $("skinBtn").onclick=()=>{const ks=Object.keys(SKINS),cur=document.documentElement.getAttribute("data-skin");S.skin=ks[(ks.indexOf(cur)+1)%ks.length];save();applySkin();renderAll();tickSound(660,.08);toast(SKINS[S.skin].name+" theme")};
 $("resetAll").onclick=()=>$("resetConfirm").hidden=false;$("resetNo").onclick=()=>$("resetConfirm").hidden=true;
-$("resetYes").onclick=()=>{const keep={skin:S.skin,sound:S.sound,times:S.times,food:S.food,follow:S.follow,joined:S.joined,owner:S.owner,resetAt:Date.now()};S={...fresh(),days:{},weights:{},sample:false,onboarded:true,...keep};save();$("resetConfirm").hidden=true;renderAll();toast("All data deleted")};
+$("resetYes").onclick=async()=>{if(!await chalLeave())return;const keep={skin:S.skin,sound:S.sound,times:S.times,food:S.food,follow:S.follow,joined:S.joined,owner:S.owner,resetAt:Date.now()};S={...fresh(),days:{},weights:{},sample:false,onboarded:true,...keep};save();$("resetConfirm").hidden=true;renderAll();toast("All data deleted")};
 
 /* nav */
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-current",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="p-"+b.dataset.p));tickSound(420,.05);scrollTo(0,0)});
@@ -1142,7 +1162,7 @@ function store(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function sendState(u){return FS.doc("users/"+u.uid).set({state:JSON.stringify(S),updatedAt:S.updatedAt||Date.now()})}
 function cloudPush(){if(!FS||!signedIn())return;clearTimeout(syncTimer);
   syncTimer=setTimeout(()=>{const u=signedIn();if(!u)return;if(pulledFor!==u.uid||S.owner!==u.uid){cloudPull(u);return}
-    sendState(u).then(()=>accountUI()).catch(()=>{})},2000)}
+    chalPush();sendState(u).then(()=>accountUI()).catch(()=>{})},2000)}
 function mergeStates(local,cloud,newPhone){
   const reset=Math.max(local.resetAt||0,cloud.resetAt||0),rDay=reset?iso(new Date(reset)):"";
   const whole=X=>(X.resetAt||0)===reset; // false: this copy has not seen the latest "delete" yet
@@ -1181,23 +1201,23 @@ async function pullNow(u){
   if(JSON.stringify([S.days,S.weights,S.profile])!==before){applySkin();renderAll();
     if(S.profile&&!$("profSheet").hidden&&!pfEditing)showForms();else if(!S.profile&&$("onboard").hidden)showForms();
     toast("Your data is synced from the cloud")}
-  sendState(u).then(()=>accountUI()).catch(()=>{})}
+  chalPush();sendState(u).then(()=>accountUI()).catch(()=>{})}
 document.addEventListener("visibilitychange",()=>{const u=signedIn();if(!document.hidden&&u)cloudPull(u)});
 addEventListener("online",()=>{const u=signedIn();if(u)cloudPull(u)});
 function accountUI(){const box=$("acctBox");if(!box)return;if(!FB_READY){box.hidden=true;return}box.hidden=false;const u=AUTH&&AUTH.currentUser;
   if(u&&!u.isAnonymous){$("acctTxt").textContent="Signed in as "+(u.email||"Google account")+". Your tracking is private to this account. It is backed up and syncs across your phones.";$("acctIn").hidden=true;$("acctOut").hidden=false}
   else{$("acctTxt").textContent="Sign in with Google to back up your progress and use the app on more than one phone.";$("acctIn").hidden=false;$("acctOut").hidden=true}}
 async function googleSignIn(){if(!AUTH)return;const prov=new firebase.auth.GoogleAuthProvider();const cur=AUTH.currentUser;
-  try{if(cur&&cur.isAnonymous){try{await cur.linkWithPopup(prov)}catch(e){if(e.code==="auth/credential-already-in-use"&&e.credential){await AUTH.signInWithCredential(e.credential)}else if(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"){await AUTH.signInWithRedirect(prov);return}else throw e}}
+  try{if(cur&&cur.isAnonymous){try{await cur.linkWithPopup(prov);try{await cur.getIdToken(true)}catch(e){}onUser(AUTH.currentUser)}catch(e){if(e.code==="auth/credential-already-in-use"&&e.credential){await AUTH.signInWithCredential(e.credential)}else if(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"){await AUTH.signInWithRedirect(prov);return}else throw e}}
     else await AUTH.signInWithPopup(prov);toast("Signed in. Your progress is backed up.")}
   catch(e){if(e.code!=="auth/popup-closed-by-user"&&e.code!=="auth/cancelled-popup-request")toast("Sign-in didn't finish. Please try again.")}}
-async function signOutNow(){if(!AUTH)return;const u=signedIn();clearTimeout(syncTimer);if(u&&pulledFor===u.uid&&S.owner===u.uid)await Promise.race([sendState(u).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);pulledFor=null;await AUTH.signOut();IS_OWNER=false;$("adminBox").hidden=true;try{await AUTH.signInAnonymously()}catch(e){}toast("Signed out. Your data stays on this phone.")}
+async function signOutNow(){if(!AUTH)return;const u=signedIn();clearTimeout(syncTimer);if(u&&pulledFor===u.uid&&S.owner===u.uid)await Promise.race([sendState(u).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);pulledFor=null;await AUTH.signOut();IS_OWNER=false;$("adminBox").hidden=true;chalLoad(null);try{await AUTH.signInAnonymously()}catch(e){}toast("Signed out. Your data stays on this phone.")}
 let unsubPend=null,unsubStories=null;
 async function onUser(u){if(!u)return;if(UID!==u.uid)myStory=S.localStory||null;UID=u.uid;IS_OWNER=!u.isAnonymous&&!!u.email&&u.email.toLowerCase()===ADMIN_EMAIL.toLowerCase();accountUI();
   if(!unsubStories)unsubStories=FS.collection("stories").onSnapshot(snap=>{storyRows=snap.docs.map(d=>({id:d.id,...d.data()}));renderStories()},()=>{});
   try{const m=await FS.doc("submissions/"+UID).get();if(m.exists){const md=m.data();if(md&&md.text){myStory=md;S.localStory=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}}catch(e){}
   if(unsubPend){unsubPend();unsubPend=null}if(IS_OWNER)unsubPend=FS.collection("submissions").onSnapshot(snap=>{pendRows=snap.docs.map(d=>({id:d.id,...d.data()}));renderStories()},()=>{});else pendRows=[];
-  await cloudPull(u);renderStories()}
+  chalLoad(u);await cloudPull(u);renderStories()}
 async function initStories(){if(S.localStory)myStory=S.localStory;renderStories();accountUI();
   if(!FB_READY||typeof firebase==="undefined"){renderStories();return}
   try{firebase.initializeApp(FIREBASE_CONFIG);AUTH=firebase.auth();FS=firebase.firestore();ST=firebase.storage();
@@ -1210,6 +1230,48 @@ async function initStories(){if(S.localStory)myStory=S.localStory;renderStories(
     AUTH.onAuthStateChanged(u=>{if(u)onUser(u);else AUTH.signInAnonymously().catch(()=>{renderStories()})});
   }catch(e){DB=null;ASSETS=null;renderStories()}}
 $("acctIn")&&($("acctIn").onclick=googleSignIn);$("acctOut")&&($("acctOut").onclick=signOutNow);
+
+/* ===== challenge: people opt in with a code; Chef Nek sees name, streak and days logged only ===== */
+let CHAL=null,chRows=[],chSetCode="",unsubCh=null,chSent="";
+const normCode=v=>v.trim().toUpperCase().replace(/\s+/g,"");
+const addDays=(k,n)=>{const t=new Date(k+"T12:00");t.setDate(t.getDate()+n);return iso(t)};
+function chStats(from){const ks=Object.keys(S.days).sort(),any=ks.filter(k=>{const d=S.days[k];return d.b+d.l+d.d>0}),full=ks.filter(k=>logged(S.days[k]));
+  return{streak:streak(),days:full.filter(k=>k>=from).length,last:any[any.length-1]||"",full:full[full.length-1]||""}}
+function chalUI(){const u=signedIn();$("chBox").hidden=!FB_READY||!FS;$("chNeed").hidden=!!u;$("chForm").hidden=!u;$("chOut").hidden=!!CHAL;$("chIn").hidden=!CHAL;
+  if(CHAL)$("chInTxt").textContent=`You're in, ${CHAL.name}. Chef Nek can see your first name, streak, days logged and the last day you logged. Nothing else.`;
+  $("chAdmin").hidden=!IS_OWNER;if(IS_OWNER)chAdminUI()}
+async function chalLoad(u){CHAL=null;chSent="";if(unsubCh){unsubCh();unsubCh=null}chRows=[];chSetCode="";chalUI();if(!u||u.isAnonymous)return;
+  try{const d=await FS.doc("challenge/"+u.uid).get();if(UID!==u.uid)return;CHAL=d.exists?d.data():null}catch(e){}
+  if(IS_OWNER){try{const c=await FS.doc("settings/challenge").get();chSetCode=c.exists?c.data().code||"":"";$("chSet").value=chSetCode}catch(e){}
+    if(!IS_OWNER||UID!==u.uid)return;
+    unsubCh=FS.collection("challenge").onSnapshot(q=>{chRows=q.docs.map(d=>({id:d.id,...d.data()}));chalUI()},()=>{$("chMsg").textContent="Can't load the list. Publish the new firestore.rules in Firebase, then reopen the app."})}
+  chalUI();chalPush()}
+function chalPush(){const u=signedIn();if(!CHAL||!u||pulledFor!==u.uid||S.owner!==u.uid)return;const st=chStats(CHAL.joinedAt),g=JSON.stringify(st);if(g===chSent)return;chSent=g;
+  FS.doc("challenge/"+u.uid).update({...st,updatedAt:Date.now()}).catch(e=>{chSent="";if(e&&(e.code==="not-found"||e.code==="permission-denied")){CHAL=null;chalUI()}})}
+$("chForm").addEventListener("submit",async e=>{e.preventDefault();const u=signedIn();if(!u)return;const code=normCode($("chCode").value),name=$("chName").value.trim().slice(0,30);
+  if(!code){toast("Enter the challenge code.");return}if(!name){toast("Enter your first name.");return}if(!$("chOk").checked){toast("Tick the box to agree to share.");return}
+  if(!navigator.onLine){toast("You're offline. Try again when you're connected.");return}
+  $("chJoin").disabled=true;const j=todayKey(),doc={name,code,...chStats(j),joinedAt:j,updatedAt:Date.now()};
+  try{await FS.doc("challenge/"+u.uid).set(doc);CHAL=doc;chSent="";chalUI();celebrate();chord();toast("You're in the challenge!")}
+  catch(err){toast(err&&err.code==="permission-denied"?"That code didn't work. Check it with Chef Nek.":"Couldn't join. Try again.")}
+  $("chJoin").disabled=false});
+async function chalLeave(){const u=signedIn();if(!u||!CHAL)return true;try{await FS.doc("challenge/"+u.uid).delete();CHAL=null;$("chOk").checked=false;chalUI();return true}catch(e){toast("Couldn't leave. Check your connection and try again.");return false}}
+$("chLeave").onclick=async()=>{if(await chalLeave())toast("You left. Nothing is shared now.")};
+$("chSetGo").onclick=async()=>{const c=normCode($("chSet").value);if(c.length<4){toast("Use at least 4 letters or numbers.");return}
+  try{await FS.doc("settings/challenge").set({code:c,updatedAt:Date.now()});chSetCode=c;$("chSet").value=c;$("chMsg").textContent="";chalUI();toast("Code saved: "+c)}
+  catch(e){$("chMsg").textContent="Couldn't save. Publish the new firestore.rules in Firebase, then try again."}};
+function chAdminUI(){const t=todayKey(),y=addDays(t,-1),rows=chRows.filter(m=>m.code===chSetCode).map(m=>({...m,now:m.full>=y?m.streak:0,today:m.last>=t}));
+  rows.sort((a,b)=>a.today-b.today||(a.last<b.last?-1:a.last>b.last?1:0));
+  $("chCount").textContent=rows.length+(rows.length===1?" person":" people");const el=$("chList");el.innerHTML="";
+  if(!rows.length){el.innerHTML='<div class="note">'+(chSetCode?"No one has joined with this code yet.":"Save a code, then give it to your group.")+"</div>";return}
+  rows.forEach(m=>{const d=document.createElement("div");d.className="exitem";
+    const when=m.today?"Logged today":m.last===y?"Last logged yesterday":m.last?"Last logged "+new Date(m.last+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}):"Nothing logged yet";
+    d.innerHTML=`<span style="min-width:0;overflow-wrap:anywhere"><b>${esc(m.name)}</b><br><span class="note">${esc(m.now)}-day streak · ${esc(m.days)} full day${m.days===1?"":"s"}<br><b style="color:var(${m.today?"--green":"--red"})">${esc(when)}</b></span></span>`;
+    if(!m.today){const c=document.createElement("button");c.className="chip primary";c.style.cssText="width:auto;height:auto;font-size:13px;color:var(--bg);border-radius:999px;line-height:1.3";c.textContent="Copy reminder";
+      c.onclick=async()=>{try{await navigator.clipboard.writeText(`Hi ${m.name}, how is your day going? Don't forget to log your meals in the Gursha app. If you're hungry, eat. Every meal counts for your streak.`);toast("Reminder copied. Paste it in a message.")}catch(e){toast("Couldn't copy on this phone.")}};d.appendChild(c)}
+    const x=document.createElement("button");x.textContent="×";x.setAttribute("aria-label","Remove "+m.name);let sure=false;
+    x.onclick=async()=>{if(!sure){sure=true;x.style.color="var(--red)";toast("Tap × again to remove "+m.name);setTimeout(()=>{sure=false;x.style.color=""},3000);return}try{await FS.doc("challenge/"+m.id).delete();toast("Removed")}catch(e){toast("Couldn't remove. Try again.")}};
+    d.appendChild(x);el.appendChild(d)})}
 
 /* ===== install to home screen ===== */
 let deferredPrompt=null;
