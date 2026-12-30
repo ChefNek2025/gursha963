@@ -534,7 +534,7 @@ nav button{font-size:12px;font-weight:800}
   <!-- GROUP -->
   <section class="panel" id="p-group">
     <h2 id="gpName">Group</h2>
-    <div class="field" id="gpPick" hidden><label for="gpSel">Which group?</label><select id="gpSel"></select></div>
+    <div class="field" id="gpPick" hidden><label for="gpSel">Which group?</label><select id="gpSel"></select><div class="note" id="gpOther" style="color:var(--red);font-weight:700" hidden></div></div>
     <div class="card" style="gap:12px">
       <div class="note"><b>Cheer each other on.</b> Everyone in this group and Chef Nek can see your first name and what you write. Please don't compare weight or bite counts. If someone feels weak or dizzy, tell them to eat and talk to a doctor.</div>
       <div class="chatlist" id="chatList" role="log" aria-live="polite"></div>
@@ -1321,7 +1321,7 @@ async function chalLoad(u){CHAL=null;chKnown=false;authKnown=true;chSent="";if(u
     unsubCh=FS.collection("challenge").onSnapshot(q=>{chRows=rows(q);chalUI()},bad);
     unsubInv=FS.collection("invites").onSnapshot(q=>{invRows=rows(q);chalUI()},bad);
     unsubGrp=FS.collection("groups").onSnapshot(q=>{grpRows=rows(q);if(!grpList().some(g=>g.id===adminG))grpPick("1");else{grpUI();chalUI()}},bad);
-    unsubRep=FS.collection("reports").onSnapshot(q=>{repRows=rows(q);chatUI()},()=>{})}
+    unsubRep=FS.collection("reports").onSnapshot(q=>{repRows=rows(q);chatUI();grpUI()},()=>{})}
   chalUI();chalPush();chatLoad(u)}
 function chalPush(){if(CHAL)chalProgress();const u=signedIn();if(!CHAL||!u||pulledFor!==u.uid||S.owner!==u.uid)return;const st=chStats(CHAL.joinedAt),g=JSON.stringify(st);if(g===chSent)return;chSent=g;
   FS.doc("challenge/"+u.uid).update({...st,updatedAt:Date.now()}).catch(e=>{chSent="";if(e&&(e.code==="not-found"||e.code==="permission-denied"))chalCheck(u).then(chalUI).catch(()=>{})})}
@@ -1380,7 +1380,18 @@ function chAdminUI(){invUI();const t=todayKey(),y=addDays(t,-1),rows=chRows.filt
    A person's group comes from their invite code. Codes and members made before groups existed belong to group 1. */
 function groupOf(m){const v=invRows.find(v=>v.id===m.code);return(v&&v.group)||"1"}
 function grpList(){const l=grpRows.slice().sort((a,b)=>Number(a.id)-Number(b.id));if(!l.some(g=>g.id==="1"))l.unshift({id:"1",name:"Group 1"});return l}
-function grpUI(){if(!IS_OWNER)return;const l=grpList();for(const id of["grpSel","gpSel"]){const el=$(id);el.innerHTML="";l.forEach(g=>{const o=document.createElement("option");o.value=g.id;o.textContent=g.name;el.appendChild(o)});el.value=adminG}
+/* Chef Nek: watch every group, so each one can show how many messages are new */
+let grpMsgs={},grpUnsub={};
+const seenAt=g=>{try{return Number(localStorage.getItem("gursha-seen:"+UID+":"+g))||0}catch(e){return 0}};
+function grpWatch(){const ids=grpList().map(g=>g.id);Object.keys(grpUnsub).forEach(g=>{if(!ids.includes(g)){grpUnsub[g]();delete grpUnsub[g];delete grpMsgs[g]}});
+  ids.forEach(g=>{if(grpUnsub[g])return;grpUnsub[g]=()=>{};grpUnsub[g]=FS.collection("groups/"+g+"/messages").orderBy("at","desc").limit(30).onSnapshot(q=>{grpMsgs[g]=q.docs.map(d=>{const v=d.data({serverTimestamps:"estimate"});return{uid:v.uid,at:v.at&&v.at.toMillis?v.at.toMillis():Number(v.at)||0}});grpUI()},()=>{})})}
+function grpUnwatch(){Object.values(grpUnsub).forEach(f=>f());grpUnsub={};grpMsgs={}}
+const grpNewN=g=>{const t=seenAt(g);return(grpMsgs[g]||[]).filter(m=>m.uid!==UID&&m.at>t).length},grpReps=g=>new Set(repRows.filter(r=>r.gid===g).map(r=>r.mid)).size;
+function grpLabel(g){const n=grpNewN(g.id),p=grpReps(g.id);return g.name+(n?" · "+(n>=30?"30+":n)+" new":"")+(p?" · "+p+" reported":"")}
+function grpUI(){if(!IS_OWNER)return;const l=grpList();for(const id of["grpSel","gpSel"]){const el=$(id),names=l.map(g=>id==="gpSel"?grpLabel(g):g.name),sig=JSON.stringify([l.map(g=>g.id),names]);
+    if(el.dataset.sig!==sig){el.dataset.sig=sig;el.innerHTML="";l.forEach((g,i)=>{const o=document.createElement("option");o.value=g.id;o.textContent=names[i];el.appendChild(o)})}el.value=adminG}
+  const other=l.filter(g=>g.id!==adminG&&(grpNewN(g.id)||grpReps(g.id)));$("gpOther").hidden=!other.length;$("gpOther").textContent=other.length?"Also new: "+other.map(grpLabel).join(", "):"";
+  if(GID)$("chatDot").hidden=!l.some(g=>grpNewN(g.id)||grpReps(g.id));grpWatch();
   $("gpName").textContent=grpName(adminG);$("grpDel").hidden=adminG==="1";$("grpDel").textContent=grpSure===adminG?"Tap again to delete":"Delete group"}
 const grpName=id=>(grpList().find(g=>g.id===id)||{name:"Group "+id}).name;
 let grpSure="",grpMode="new";
@@ -1411,13 +1422,13 @@ async function chatLoad(u){if(IS_OWNER){try{adminG=localStorage.getItem("gursha-
   try{const d=await FS.doc("invites/"+CHAL.code).get();if(d.exists)g=d.data().group||"1"}catch(e){}
   if(UID!==u.uid||!CHAL)return;g=g||"1";try{localStorage.setItem(k,g)}catch(e){}
   chatStart(g);try{const d=await FS.doc("groups/"+g).get();if(GID===g)$("gpName").textContent=d.exists?d.data().name:"Group 1"}catch(e){$("gpName").textContent="My group"}}
-function chatStop(){if(unsubChat){unsubChat();unsubChat=null}GID=null;chatRows=[];$("navGroup").hidden=true;$("navBar").classList.remove("six");$("chatDot").hidden=true;$("chatList").innerHTML="";
+function chatStop(){grpUnwatch();if(unsubChat){unsubChat();unsubChat=null}GID=null;chatRows=[];$("navGroup").hidden=true;$("navBar").classList.remove("six");$("chatDot").hidden=true;$("chatList").innerHTML="";
   if($("p-group").classList.contains("active"))document.querySelector('nav button[data-p="today"]').click()}
 function chatStart(g){if(GID===g&&unsubChat)return;if(unsubChat)unsubChat();GID=g;chatRows=[];$("chatList").innerHTML="";$("chatMsg").textContent="";$("navGroup").hidden=false;$("navBar").classList.add("six");
   unsubChat=FS.collection("groups/"+g+"/messages").orderBy("at","desc").limit(100).onSnapshot(q=>{if(GID!==g)return;$("chatMsg").textContent="";
     chatRows=q.docs.map(d=>{const v=d.data({serverTimestamps:"estimate"});return{id:d.id,...v,at:v.at&&v.at.toMillis?v.at.toMillis():Number(v.at)||Date.now()}}).reverse();chatUI(true)},
     ()=>{unsubChat=null;$("chatMsg").textContent=IS_OWNER?"Can't open the chat. Publish the new firestore.rules in Firebase, then reopen the app.":"The chat can't open right now. Close the app and try again later."})}
-function chatSeen(){const m=chatRows[chatRows.length-1];if(m)try{localStorage.setItem(seenKey(),m.at)}catch(e){}$("chatDot").hidden=true}
+function chatSeen(){const m=chatRows[chatRows.length-1];if(m)try{localStorage.setItem(seenKey(),m.at)}catch(e){}$("chatDot").hidden=true;grpUI()}
 function chatOpen(){chatUI();const l=$("chatList");l.scrollTop=l.scrollHeight;chatSeen()}
 function chatUI(fresh){if(!GID)return;const l=$("chatList"),low=l.scrollHeight-l.scrollTop-l.clientHeight<80,top=l.scrollTop;l.innerHTML="";let day="";
   if(!chatRows.length)l.innerHTML='<div class="empty" style="margin:auto"><div class="big">👋🏾</div><b>Say hello to your group</b><div class="note">Tell them why you joined.</div></div>';
@@ -1430,7 +1441,7 @@ function chatUI(fresh){if(!GID)return;const l=$("chatList"),low=l.scrollHeight-l
     if(IS_OWNER&&reps.length)btn("Reported · keep it",async()=>{try{await Promise.all(reps.map(r=>FS.doc("reports/"+r.id).delete()))}catch(e){toast("Couldn't update. Try again.")}});
     if(a.children.length)d.appendChild(a);l.appendChild(d)});
   l.scrollTop=low||!fresh&&!top?l.scrollHeight:top;
-  if(chatOn()){if(fresh)chatSeen()}else{let s=0;try{s=Number(localStorage.getItem(seenKey()))||0}catch(e){}const n=chatRows[chatRows.length-1];$("chatDot").hidden=!(repRows.length&&IS_OWNER)&&!(n&&n.uid!==UID&&n.at>s)}}
+  if(chatOn()){if(fresh)chatSeen()}else{let s=0;try{s=Number(localStorage.getItem(seenKey()))||0}catch(e){}const n=chatRows[chatRows.length-1];$("chatDot").hidden=!(n&&n.uid!==UID&&n.at>s)}grpUI()}
 function chatTwice(k,run){if(chatSure!==k){chatSure=k;chatUI();setTimeout(()=>{if(chatSure===k){chatSure="";chatUI()}},4000);return}chatSure="";chatUI();run().catch(()=>toast("That didn't work. Try again."))}
 async function chatDel(m,reps){await FS.doc("groups/"+GID+"/messages/"+m.id).delete();if(IS_OWNER)await Promise.all(reps.map(r=>FS.doc("reports/"+r.id).delete()));toast("Message deleted")}
 async function chatForget(uid){const c=FS.collection("groups/"+GID+"/messages");for(;;){const q=await c.where("uid","==",uid).limit(200).get();if(!q.docs.length)return;const b=FS.batch();q.docs.forEach(d=>b.delete(d.ref));await b.commit()}}
