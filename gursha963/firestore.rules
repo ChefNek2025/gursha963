@@ -37,6 +37,7 @@ service cloud.firestore {
     // A signed-in person who knows an unused code can claim it, once, for themselves.
     match /invites/{code} {
       allow read, create, delete: if isAdmin();
+      allow get: if request.auth != null && resource.data.usedBy == request.auth.uid;
       allow update: if isAdmin() || (request.auth != null
         && (resource.data.usedBy == null || resource.data.usedBy == request.auth.uid)
         && request.resource.data.usedBy == request.auth.uid
@@ -63,6 +64,49 @@ service cloud.firestore {
       allow create: if isMe(uid) && validMember() && inviteOk(uid);
       allow update: if isMe(uid) && validMember() && (request.resource.data.code == resource.data.code || inviteOk(uid));
       allow delete: if isMe(uid) || isAdmin();
+    }
+
+    // Groups: a person's group comes from their invite code. Older members are in group 1.
+    function myGroup() {
+      let code = get(/databases/$(database)/documents/challenge/$(request.auth.uid)).data.code;
+      return exists(/databases/$(database)/documents/invites/$(code))
+        ? get(/databases/$(database)/documents/invites/$(code)).data.get("group", "1") : "1";
+    }
+    function inGroup(gid) {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/challenge/$(request.auth.uid)) && myGroup() == gid;
+    }
+    function validMessage() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(["uid", "name", "text", "at", "admin"])
+        && d.uid == request.auth.uid && d.at == request.time
+        && d.text is string && d.text.size() >= 1 && d.text.size() <= 500;
+    }
+    function myName() {
+      return get(/databases/$(database)/documents/challenge/$(request.auth.uid)).data.name;
+    }
+    match /groups/{gid} {
+      allow read: if isAdmin() || inGroup(gid);
+      allow write: if isAdmin();
+
+      // Group chat: only this group and Chef Nek can read or write. Names can't be faked.
+      match /messages/{mid} {
+        allow read: if isAdmin() || inGroup(gid);
+        allow create: if validMessage() && (isAdmin()
+          || (inGroup(gid) && !("admin" in request.resource.data) && request.resource.data.name == myName()));
+        allow delete: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+      }
+    }
+
+    // Reported messages: a member can report, only Chef Nek can see reports
+    match /reports/{id} {
+      allow read, delete: if isAdmin();
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasOnly(["gid", "mid", "by"])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.mid is string && request.resource.data.mid.size() <= 40
+        && id == request.resource.data.mid + "_" + request.auth.uid
+        && inGroup(request.resource.data.gid);
     }
 
     // Personal backup for people who sign in with Google: private to that person

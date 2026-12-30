@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gursha 9·6·3</title>
-<meta name="description" content="Gursha 9·6·3 by Chef Nek: eat the way you always eat, just count your bites. 9 for breakfast, 6 for lunch, 3 for dinner.">
+<meta name="description" content="Not a quick diet: a long-term lifestyle. Gursha 9·6·3 by Chef Nek: eat the way you always eat, just count your bites. 9 for breakfast, 6 for lunch, 3 for dinner.">
 <meta name="theme-color" content="#eceee6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#17100b" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="/manifest.json">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Gursha">
 <meta property="og:title" content="Gursha 9·6·3 by Chef Nek">
-<meta property="og:description" content="Eat the way you always eat. Just count your gursha. 9 · 6 · 3.">
+<meta property="og:description" content="Not a quick diet. A long-term change in how you eat, move and live.">
 <meta property="og:image" content="https://gursha963bites.com/icons/og-image.jpg">
 <meta property="og:url" content="https://gursha963bites.com/">
 <meta property="og:type" content="website">
@@ -302,6 +302,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 nav{position:fixed;left:0;right:0;bottom:0;padding:8px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;z-index:5;pointer-events:none}
 nav .bar{pointer-events:auto;display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:6px;box-shadow:0 8px 30px rgba(0,0,0,.18);width:100%;max-width:460px}
 nav button{flex:1;padding:8px 4px;border-radius:16px;font-size:11px;font-weight:700;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;transition:all .2s}
+nav button[hidden]{display:none}
 nav button svg{width:22px;height:22px}
 nav button[aria-current="true"]{color:var(--bg);background:var(--ink)}
 
@@ -320,6 +321,19 @@ nav button[aria-current="true"]{color:var(--bg);background:var(--ink)}
 .sheet .wtrow input{flex:1;min-width:0}
 .sheet .wtrow select{width:84px;flex:none}
 .sheet .err{font-size:14px;font-weight:700;color:var(--red)}
+/* group chat */
+nav .bar.six{gap:2px}nav .bar.six button{font-size:11px;padding:8px 1px;position:relative}
+nav .undot{position:absolute;top:5px;right:calc(50% - 16px);width:10px;height:10px;border-radius:50%;background:var(--red);border:2px solid var(--surface)}
+.chatlist{height:min(52vh,460px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:2px}
+.msg{max-width:85%;align-self:flex-start;background:var(--surface2);border-radius:16px 16px 16px 4px;padding:9px 12px;overflow-wrap:anywhere;white-space:pre-wrap;font-size:16px;line-height:1.4}
+.msg.mine{align-self:flex-end;border-radius:16px 16px 4px 16px;border:1.5px solid var(--accent)}
+.msg .mh{display:flex;gap:8px;align-items:baseline;font-size:13px;white-space:normal}.msg .mh b{color:var(--accent)}.msg .mh time{color:var(--muted)}
+.msg .mh i{font-style:normal;font-weight:800;font-size:11px;background:var(--accent);color:var(--bg);border-radius:999px;padding:1px 7px}
+.msg .ma{display:flex;gap:14px;margin-top:4px;white-space:normal}.msg .ma button{font-size:12px;font-weight:700;color:var(--muted);padding:4px 0}
+.msg.rep{outline:2px solid var(--red)}
+.chatday{align-self:center;font-size:12px;font-weight:700;color:var(--muted)}
+.cquick{display:flex;gap:6px;flex-wrap:wrap}.cquick .chip{white-space:nowrap;padding:8px 12px}
+.cbar{height:12px;border-radius:999px;background:var(--surface2);overflow:hidden}.cbar i{display:block;height:100%;background:var(--green);border-radius:999px}
 /* invite-only: while locked, only the gate shows */
 #gate #chForm[hidden]{display:none!important}
 #gate{background:var(--bg);z-index:28;place-items:center;backdrop-filter:none}
@@ -503,7 +517,7 @@ nav button{font-size:12px;font-weight:800}
     <h2>Stories <span class="eth" style="font-size:20px;color:var(--accent)">ምስክርነት</span></h2>
     <div class="storyhero">
       <h3>Finished a challenge? Tell your story.</h3>
-      <div class="note" id="eligNote">Complete a 7-day streak to share how 9·6·3 changed your days.</div>
+      <div class="note" id="eligNote">Log 30 full days to share how 9·6·3 changed your life.</div>
       <button class="btn main" id="shareStoryBtn" style="position:relative">Share my story</button>
     </div>
     <div class="mystatus" id="myStatus" hidden></div>
@@ -514,6 +528,19 @@ nav button{font-size:12px;font-weight:800}
     </div>
     <div class="storylist" id="storyList"></div>
     <div class="note">Stories come from real 9·6·3 users and are checked by Chef Nek before they appear. Results vary from person to person. This is not medical advice.</div>
+  </section>
+
+  <!-- GROUP -->
+  <section class="panel" id="p-group">
+    <h2 id="gpName">Group</h2>
+    <div class="field" id="gpPick" hidden><label for="gpSel">Which group?</label><select id="gpSel"></select></div>
+    <div class="card" style="gap:12px">
+      <div class="note"><b>Cheer each other on.</b> Everyone in this group and Chef Nek can see your first name and what you write. Please don't compare weight or bite counts. If someone feels weak or dizzy, tell them to eat and talk to a doctor.</div>
+      <div class="chatlist" id="chatList" role="log" aria-live="polite"></div>
+      <div class="cquick" id="chatQuick"></div>
+      <form id="chatForm" class="row" style="flex-wrap:nowrap;gap:8px"><div class="field" style="flex:1;min-width:0"><input id="chatIn" maxlength="500" autocomplete="off" placeholder="Write to your group" aria-label="Write to your group" style="font-size:16px"></div><button class="chip primary" type="submit" id="chatGo">Send</button></form>
+      <div class="note" id="chatMsg" role="alert"></div>
+    </div>
   </section>
 
   <!-- ME -->
@@ -555,6 +582,8 @@ nav button{font-size:12px;font-weight:800}
     <div class="card" id="chAdmin" hidden>
       <div class="row" style="justify-content:space-between"><span class="label">Chef Nek · challenge follow-up</span><span class="chip" id="chCount">0 people</span></div>
       <div class="note">Only you see this. Make one code per person. A code opens the app, joins the challenge, and works for one Google account only.</div>
+      <div class="field"><label for="grpSel">Group</label><div class="row" style="flex-wrap:nowrap;gap:8px"><select id="grpSel" style="min-width:0"></select><button class="chip" id="grpNew" style="white-space:nowrap">+ New group</button></div></div>
+      <div class="field" id="grpBox" hidden><label for="grpName">Name of the new group</label><div class="row" style="flex-wrap:nowrap;gap:8px"><input id="grpName" maxlength="40" autocomplete="off" placeholder="e.g. February group" style="min-width:0"><button class="chip primary" id="grpGo">Add</button></div></div>
       <div class="field"><label for="invNames">Who is it for?</label><input id="invNames" maxlength="600" autocomplete="off" placeholder="One name, or several: Selam, Dawit, Hana"></div>
       <button class="btn main" id="invGo" style="flex:none">Create code</button>
       <div class="note" id="chMsg"></div>
@@ -563,9 +592,10 @@ nav button{font-size:12px;font-weight:800}
     </div>
     <div class="card" id="chBox" hidden>
       <span class="label">My challenge</span>
+      <b id="chProg"></b><div class="cbar"><i id="chBar" style="width:0"></i></div>
       <p style="margin:0" id="chInTxt"></p>
       <button class="chip warn" id="chLeave" style="align-self:flex-start">Leave the challenge</button>
-      <div class="note" id="chLeaveNote" hidden>Leaving stops sharing and closes the app for you. You can come back with the same code. Tap again to leave.</div>
+      <div class="note" id="chLeaveNote" hidden>Leaving deletes your chat messages, stops sharing and closes the app for you. You can come back with the same code. Tap again to leave.</div>
     </div>
     <div class="card" id="acctBox" hidden>
       <span class="label">Backup and sync</span>
@@ -586,11 +616,12 @@ nav button{font-size:12px;font-weight:800}
   </section>
 </div>
 
-<nav aria-label="Main"><div class="bar">
+<nav aria-label="Main"><div class="bar" id="navBar">
   <button data-p="today" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Today</button>
   <button data-p="journey"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>Journey</button>
   <button data-p="badges"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M9 14l-2 7 5-3 5 3-2-7"/></svg>Badges</button>
   <button data-p="stories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>Stories</button>
+  <button data-p="group" id="navGroup" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.2-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 5a3.5 3.5 0 010 7M18 14.8c2 .8 3.2 2.5 3.6 5.2"/></svg>Group<span class="undot" id="chatDot" hidden></span></button>
   <button data-p="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Plan</button>
 </div></nav>
 
@@ -605,7 +636,7 @@ nav button{font-size:12px;font-weight:800}
     <form id="chForm" hidden style="display:flex;flex-direction:column;gap:12px">
       <div class="field"><label for="chCode">Your code</label><input id="chCode" maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="e.g. ABCD-2345"></div>
       <div class="field"><label for="chName">First name</label><input id="chName" maxlength="30" autocomplete="given-name"></div>
-      <label><input type="checkbox" id="chOk"><span>I agree to share my first name, streak, days logged and the last day I logged with Chef Nek. My weight, age, gender and bite counts are not shared.</span></label>
+      <label><input type="checkbox" id="chOk"><span>I agree to share my first name, streak, days logged and the last day I logged with Chef Nek. My group can see my first name and what I write in the chat. My weight, age, gender and bite counts are not shared.</span></label>
       <div class="err" id="gErr" role="alert" hidden></div>
       <button class="go" type="submit" id="chJoin">Join the challenge</button>
     </form>
@@ -620,6 +651,7 @@ nav button{font-size:12px;font-weight:800}
     <span class="label eth">እንኳን ደህና መጡ · Welcome</span>
     <h2 id="obT">Eat the way you always eat. Just count.</h2>
     <div class="obplate"><div>9<span>Breakfast</span></div><div style="color:var(--accent)">6<span>Lunch</span></div><div style="color:var(--red)">3<span>Dinner</span></div></div>
+    <p style="margin:0"><b>This is not a quick diet.</b> It is a long-term change in how you eat, move and live, one day at a time.</p>
     <p style="margin:0">No snacks. Fruit on the side. Water all day, coffee up to 4 cups. Move every day.</p>
     <p style="margin:0"><b>9·6·3 is a rhythm, not a limit.</b> Big breakfast, medium lunch, small dinner. If you are still hungry, keep eating.</p>
     <span class="label">Before you start</span>
@@ -689,7 +721,7 @@ nav button{font-size:12px;font-weight:800}
 <div class="overlay" id="storySheet" hidden>
   <form class="sheet" id="storyForm" role="dialog" aria-labelledby="sT">
     <div class="tilet"></div>
-    <span class="label" id="sChal">7-day challenge complete</span>
+    <span class="label" id="sChal">30-day challenge complete</span>
     <h2 id="sT">Share your 9·6·3 story</h2>
     <p style="margin:0" class="note">Your story can help someone start today. Chef Nek reads every story before it appears.</p>
     <div class="field"><label for="sName">First name or initials</label><input id="sName" maxlength="30" required placeholder="e.g. Selam T."></div>
@@ -814,7 +846,7 @@ function sample(){const days={},w={},r=rnd(7),now=new Date();let wt=188.4;
     if(i%4===2){wt-= .35+r()*.5;w[k]=Math.round(wt*10)/10}}
   return{days,w}}
 function fresh(){const s=sample();return{days:s.days,weights:s.w,sample:true,onboarded:false,cal:0,plate:null,food:"Injera with wot",times:{b:"07:00",l:"12:30",d:"18:30"},sound:true,skin:null,earned:[],exGoal:30,exRun:null,act:"walk",follow:{yt:false,tt:false},joined:false}}
-let CHAL=null;let S=load()||fresh();lastDay=daySig();
+let CHAL=null,GID=null,adminG="1",chatRows=[],grpRows=[],repRows=[],unsubChat=null,unsubGrp=null,unsubRep=null,chatSure="";let S=load()||fresh();lastDay=daySig();
 if(S.exGoal==null){S.exGoal=30;S.act="walk";S.exRun=null}
 function day(k){k=k||todayKey();if(!S.days[k])S.days[k]={b:0,l:0,d:0,fruit:false,snack:false,water:0,coffee:0,ex:0,exLog:[]};const d=S.days[k];if(d.ex==null){d.ex=0;d.exLog=[]}return d}
 function T(){return RHYTHM}
@@ -1027,7 +1059,7 @@ $("resetAll").onclick=()=>$("resetConfirm").hidden=false;$("resetNo").onclick=()
 $("resetYes").onclick=async()=>{if(!await chalLeave())return;const keep={skin:S.skin,sound:S.sound,times:S.times,food:S.food,follow:S.follow,joined:S.joined,owner:S.owner,resetAt:Date.now()};S={...fresh(),days:{},weights:{},sample:false,onboarded:true,...keep};save();$("resetConfirm").hidden=true;renderAll();toast("All data deleted")};
 
 /* nav */
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-current",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="p-"+b.dataset.p));tickSound(420,.05);scrollTo(0,0)});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-current",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="p-"+b.dataset.p));tickSound(420,.05);scrollTo(0,0);if(b.dataset.p==="group")chatOpen();if(b.dataset.p==="stories")renderStories()});
 
 /* greeting + proverb */
 function greet(){const h=new Date().getHours();const g=h<12?["እንደምን አደሩ","Good morning"]:h<17?["እንደምን ዋሉ","Good afternoon"]:["እንደምን አመሹ","Good evening"];$("greetAm").textContent=g[0];$("greetEn").textContent=g[1];
@@ -1117,24 +1149,25 @@ async function uploadMedia(){const out={};const keys=["before","after","video"];
     const r=await ASSETS.upload(m.blob);out[k+"Id"]=r.id;out[k+"Url"]=r.url||null;MEDIA[k]={id:r.id,url:r.url}}
   $("uplMsg").hidden=true;return out}
 if(!S.storyPrompted)S.storyPrompted={};
-const CHALLENGES=[30,7];
-function chalDone(){const b=bestStreak();return CHALLENGES.find(c=>b>=c)||0}
+const CHALLENGES=[365,180,90,60,30];
+function daysLogged(){return Object.values(S.days).filter(d=>logged(d)&&(!S.sample||d.at)).length}
+function chalDone(){const b=daysLogged();return CHALLENGES.find(c=>b>=c)||0}
 function esc(s){const d=document.createElement("div");d.textContent=s==null?"":String(s);return d.innerHTML}
 function weightChange(){const ws=Object.entries(S.weights).sort();return ws.length>1?Math.round((ws[ws.length-1][1]-ws[0][1])*10)/10:null}
 function renderStars(){const el=$("starPick");el.innerHTML="";for(let i=1;i<=5;i++){const b=document.createElement("button");b.type="button";b.textContent="★";b.className=i<=stars?"on":"";b.setAttribute("aria-label",i+" stars");b.onclick=()=>{stars=i;tickSound(400+i*60,.06);renderStars()};el.appendChild(b)}}
-function openStory(){const c=chalDone()||(IS_OWNER?7:0);$("sChal").textContent=c+"-day challenge complete";
+function openStory(){const c=chalDone()||(IS_OWNER?30:0);$("sChal").textContent=c+"-day challenge complete";
   const wc=weightChange();$("sWtVal").textContent=wc==null?"(log weight to show this)":(wc>0?"+":"")+wc+" lb";$("sWt").disabled=wc==null;$("sWt").checked=wc!=null&&wc<0;
   if(myStory){$("sName").value=myStory.name||"";$("sCity").value=myStory.city||"";$("sText").value=myStory.text||"";stars=myStory.stars||5;
     ["before","after","video"].forEach(k=>{if(myStory[k+"Id"]&&!MEDIA[k])MEDIA[k]={id:myStory[k+"Id"],url:myStory[k+"Url"]}})}
   $("mediaBox").hidden=!ASSETS;$("mediaOff").hidden=!!ASSETS;renderMedia();
   $("sCount").textContent=$("sText").value.length+" / 600";renderStars();$("storySheet").hidden=false}
-function maybePromptStory(){const s=streak();const c=CHALLENGES.find(x=>s===x);if(!c||S.storyPrompted[c])return;S.storyPrompted[c]=true;save();setTimeout(()=>{toast(c+"-day challenge complete! Share your story?");openStory()},400)}
+function maybePromptStory(){const c=chalDone();if(!c||S.storyPrompted[c])return;S.storyPrompted[c]=true;save();setTimeout(()=>{toast(c+"-day challenge complete! Share your story?");openStory()},400)}
 $("sText").oninput=e=>$("sCount").textContent=e.target.value.length+" / 600";
 $("sClose").onclick=()=>$("storySheet").hidden=true;
-$("shareStoryBtn").onclick=()=>{if(!chalDone()&&!IS_OWNER){toast("Finish a 7-day streak first. You're at "+streak()+" days.");return}openStory()};
+$("shareStoryBtn").onclick=()=>{if(!chalDone()&&!IS_OWNER){toast("Log 30 full days first. You have "+daysLogged()+" so far.");return}openStory()};
 $("storyForm").addEventListener("submit",async e=>{e.preventDefault();
   const wc=weightChange();
-  const doc={name:$("sName").value.trim().slice(0,30),city:$("sCity").value.trim().slice(0,40),text:$("sText").value.trim().slice(0,600),stars,challenge:chalDone()||7,
+  const doc={name:$("sName").value.trim().slice(0,30),city:$("sCity").value.trim().slice(0,40),text:$("sText").value.trim().slice(0,600),stars,challenge:chalDone()||30,
     weight:($("sWt").checked&&wc!=null)?wc:null,plan:"9·6·3",status:"pending",createdAt:Date.now()};
   if(!doc.name||doc.text.length<20){toast("Please add your name and at least a few sentences.");return}
   $("sGo").disabled=true;
@@ -1165,12 +1198,12 @@ function storyCard(s,admin){const el=document.createElement("div");el.className=
     a.append(ok,no);el.appendChild(a)}
   return el}
 function renderStories(){const c=chalDone();
-  $("eligNote").textContent=c?`You finished the ${c}-day challenge. Your story could help someone start today.`:(IS_OWNER?"Owner view: you can test sharing a story anytime.":`Complete a 7-day streak to share your story. You're at ${streak()} day${streak()===1?"":"s"}.`);
+  $("eligNote").textContent=c?`You finished the ${c}-day challenge. Your story could help someone start today.`:(IS_OWNER?"Owner view: you can test sharing a story anytime.":`Log all three meals on 30 days to share your story. They don't have to be in a row. You have ${daysLogged()} of 30.`);
   $("shareStoryBtn").textContent=myStory?"Edit my story":"Share my story";
   const ms=$("myStatus");if(myStory){ms.hidden=false;const st=myStory.status||"pending";ms.className="mystatus "+st;
     ms.textContent=S.localStory&&!DB?"Your story is saved on this phone. Tap Edit my story to send it again when you are online.":st==="approved"?"Your story is live. Thank you for inspiring others!":st==="rejected"?"Your story wasn't published this time. You can edit and send it again.":"Your story is waiting for Chef Nek's review."}else ms.hidden=true;
   const list=$("storyList");list.innerHTML="";const rows=storyRows.slice().sort((a,b)=>(b.approvedAt||0)-(a.approvedAt||0));
-  if(!rows.length){list.innerHTML=`<div class="empty"><div class="big">🍽️</div><b>No stories yet</b><div class="note">Be the first. Finish a 7-day challenge and tell everyone how it went.</div></div>`}
+  if(!rows.length){list.innerHTML=`<div class="empty"><div class="big">🍽️</div><b>No stories yet</b><div class="note">Be the first. Finish the 30-day challenge and tell everyone how it went.</div></div>`}
   else rows.forEach(s=>list.appendChild(storyCard(s,false)));
   if(IS_OWNER){$("adminBox").hidden=false;const p=pendRows.filter(r=>r.status==="pending");$("pendCount").textContent=p.length+" waiting";const pl=$("pendList");pl.innerHTML="";if(!p.length)pl.innerHTML='<div class="note">No stories waiting. New ones show up here right away.</div>';p.forEach(s=>pl.appendChild(storyCard(s,true)))}}
 /* ===== Firebase backend ===== */
@@ -1266,24 +1299,29 @@ function gateUI(){const u=signedIn(),c=getAccess();
   const wait=!authKnown||(u&&!chKnown),off=typeof firebase==="undefined"||!navigator.onLine;
   $("gIn").hidden=wait||!!u;$("chForm").hidden=wait||!u;$("gOut").hidden=!u;
   $("gInApp").hidden=!/musical_ly|BytedanceWebview|TikTok|Instagram|FBAN|FBAV/i.test(navigator.userAgent);
-  $("gTxt").textContent=wait?(off?"Connect to the internet to enter.":"Checking…"):u?`Signed in as ${u.email||"your Google account"}. Enter the code Chef Nek gave you.`:"Gursha 9·6·3 is open to challenge members only. Sign in with Google, then enter the code Chef Nek gave you."}
+  $("gTxt").textContent=wait?(off?"Connect to the internet to enter.":"Checking…"):u?`Signed in as ${u.email||"your Google account"}. Enter the code Chef Nek gave you.`:"Not a quick diet. A long-term change in how you eat, move and live. The app is open to challenge members only: sign in with Google, then enter the code Chef Nek gave you."}
 const addDays=(k,n)=>{const t=new Date(k+"T12:00");t.setDate(t.getDate()+n);return iso(t)};
 function chStats(from){const D=S.sample?Object.fromEntries(Object.entries(S.days).filter(([k,d])=>d.at)):S.days,ks=Object.keys(D).sort(),any=ks.filter(k=>{const d=D[k];return d.b+d.l+d.d>0}),full=ks.filter(k=>logged(D[k]));
   return{streak:streak(D),days:full.filter(k=>k>=from).length,last:any[any.length-1]||"",full:full[full.length-1]||""}}
 function chalUI(){gateUI();$("chBox").hidden=!CHAL;
-  if(CHAL)$("chInTxt").textContent=`You're in, ${CHAL.name}. Chef Nek can see your first name, streak, days logged and the last day you logged. Nothing else.`;
+  if(CHAL){chalProgress();
+    $("chInTxt").textContent=`You're in, ${CHAL.name}. Chef Nek can see your first name, streak, days logged and the last day you logged. Your group sees only your first name and what you write in the chat.`}
+  if(!IS_OWNER&&!CHAL)chatStop();
   if(!CHAL&&!$("chName").value&&S.profile&&S.profile.name)$("chName").value=S.profile.name;renderProfile();
   $("chAdmin").hidden=!IS_OWNER;if(IS_OWNER)chAdminUI()}
+function chalProgress(){const n=chStats(CHAL.joinedAt).days;$("chProg").textContent=n>=30?`${n} full days. 30-day challenge done! Keep going, this is your life now.`:`${n} of 30 full days`;$("chBar").style.width=Math.min(100,n/30*100)+"%"}
 async function chalCheck(u){const d=await FS.doc("challenge/"+u.uid).get();if(UID!==u.uid)return;
   if(d.exists){CHAL=d.data();chKnown=true}else if(!(d.metadata&&d.metadata.fromCache)){CHAL=null;chKnown=true}}
-async function chalLoad(u){CHAL=null;chKnown=false;authKnown=true;chSent="";if(unsubCh){unsubCh();unsubCh=null}if(unsubInv){unsubInv();unsubInv=null}chRows=[];invRows=[];chalUI();if(!u||u.isAnonymous)return;
+async function chalLoad(u){CHAL=null;chKnown=false;authKnown=true;chSent="";if(unsubCh){unsubCh();unsubCh=null}if(unsubInv){unsubInv();unsubInv=null}if(unsubGrp){unsubGrp();unsubGrp=null}if(unsubRep){unsubRep();unsubRep=null}repRows=[];chRows=[];invRows=[];chalUI();if(!u||u.isAnonymous)return;
   try{await chalCheck(u)}catch(e){if(navigator.onLine&&getAccess()!==u.uid)chKnown=true}
   if(UID!==u.uid)return;
   if(IS_OWNER){const bad=()=>{$("chMsg").textContent="Can't load your codes. Publish the new firestore.rules in Firebase, then reopen the app."},rows=q=>q.docs.map(d=>({id:d.id,...d.data()}));
     unsubCh=FS.collection("challenge").onSnapshot(q=>{chRows=rows(q);chalUI()},bad);
-    unsubInv=FS.collection("invites").onSnapshot(q=>{invRows=rows(q);chalUI()},bad)}
-  chalUI();chalPush()}
-function chalPush(){const u=signedIn();if(!CHAL||!u||pulledFor!==u.uid||S.owner!==u.uid)return;const st=chStats(CHAL.joinedAt),g=JSON.stringify(st);if(g===chSent)return;chSent=g;
+    unsubInv=FS.collection("invites").onSnapshot(q=>{invRows=rows(q);chalUI()},bad);
+    unsubGrp=FS.collection("groups").onSnapshot(q=>{grpRows=rows(q);grpUI()},bad);
+    unsubRep=FS.collection("reports").onSnapshot(q=>{repRows=rows(q);chatUI()},()=>{})}
+  chalUI();chalPush();chatLoad(u)}
+function chalPush(){if(CHAL)chalProgress();const u=signedIn();if(!CHAL||!u||pulledFor!==u.uid||S.owner!==u.uid)return;const st=chStats(CHAL.joinedAt),g=JSON.stringify(st);if(g===chSent)return;chSent=g;
   FS.doc("challenge/"+u.uid).update({...st,updatedAt:Date.now()}).catch(e=>{chSent="";if(e&&(e.code==="not-found"||e.code==="permission-denied"))chalCheck(u).then(chalUI).catch(()=>{})})}
 function gErr(m){$("gErr").textContent=m;$("gErr").hidden=!m}
 $("chForm").addEventListener("submit",async e=>{e.preventDefault();gErr("");const u=signedIn();if(!u)return;const code=normCode($("chCode").value),name=$("chName").value.trim().slice(0,30);
@@ -1291,13 +1329,13 @@ $("chForm").addEventListener("submit",async e=>{e.preventDefault();gErr("");cons
   if(!navigator.onLine)return gErr("You're offline. Try again when you're connected.");
   $("chJoin").disabled=true;const j=todayKey(),doc={name,code,...chStats(j),joinedAt:j,updatedAt:Date.now()};
   try{const b=FS.batch();b.update(FS.doc("invites/"+code),{usedBy:u.uid,usedAt:Date.now()});b.set(FS.doc("challenge/"+u.uid),doc);await b.commit();
-    CHAL=doc;chKnown=true;chSent="";if(!$("pfName").value)$("pfName").value=name;chalUI();celebrate();chord();toast("Welcome, "+name+"! You're in.")}
+    CHAL=doc;chKnown=true;chSent="";if(!$("pfName").value)$("pfName").value=name;chalUI();chatLoad(u);celebrate();chord();toast("Welcome, "+name+"! You're in.")}
   catch(err){gErr(err&&(err.code==="permission-denied"||err.code==="not-found")?"That code didn't work. It may be mistyped or already used. Ask Chef Nek for a new one.":"Couldn't join. Try again.")}
   $("chJoin").disabled=false});
 $("gIn").onclick=googleSignIn;$("gOut").onclick=()=>signOutNow();
 addEventListener("online",()=>{const u=signedIn();if(u&&!chKnown)chalLoad(u);else gateUI()});addEventListener("offline",gateUI);
 function chalName(name){const u=signedIn();if(!CHAL||!u||CHAL.name===name)return;FS.doc("challenge/"+u.uid).update({name,updatedAt:Date.now()}).then(()=>{CHAL.name=name;chalUI()}).catch(()=>{})}
-async function chalLeave(){const u=signedIn();if(!u||!CHAL)return true;try{await FS.doc("challenge/"+u.uid).delete();CHAL=null;$("chOk").checked=false;chalUI();return true}catch(e){toast("Couldn't leave. Check your connection and try again.");return false}}
+async function chalLeave(){const u=signedIn();if(!u||!CHAL)return true;try{if(GID)await chatForget(u.uid);await FS.doc("challenge/"+u.uid).delete();CHAL=null;$("chOk").checked=false;chalUI();return true}catch(e){toast("Couldn't leave. Check your connection and try again.");return false}}
 let leaveSure=false;
 $("chLeave").onclick=async()=>{if(!leaveSure){leaveSure=true;$("chLeaveNote").hidden=false;setTimeout(()=>{leaveSure=false;$("chLeaveNote").hidden=true},6000);return}
   leaveSure=false;$("chLeaveNote").hidden=true;if(await chalLeave())toast("You left. Nothing is shared now.")};
@@ -1305,14 +1343,15 @@ const ABC="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 32 letters and numbers, without
 function newCode(){return[...crypto.getRandomValues(new Uint8Array(8))].map(n=>ABC[n&31]).join("")}
 $("invGo").onclick=async()=>{const names=$("invNames").value.split(/[,\n]/).map(n=>n.trim().slice(0,30)).filter(Boolean).slice(0,30);
   if(!names.length){toast("Type the person's name first.");return}$("invGo").disabled=true;
-  try{const b=FS.batch(),t=Date.now();names.forEach((n,i)=>b.set(FS.doc("invites/"+newCode()),{label:n,usedBy:null,createdAt:t+i}));await b.commit();$("invNames").value="";$("chMsg").textContent="";toast(names.length===1?"Code created for "+names[0]:names.length+" codes created")}
+  try{const b=FS.batch(),t=Date.now();names.forEach((n,i)=>b.set(FS.doc("invites/"+newCode()),{label:n,usedBy:null,createdAt:t+i,group:adminG}));await b.commit();$("invNames").value="";$("chMsg").textContent="";toast(names.length===1?"Code created for "+names[0]:names.length+" codes created")}
   catch(e){$("chMsg").textContent="Couldn't create codes. Publish the new firestore.rules in Firebase, then try again."}
   $("invGo").disabled=false};
-const inviteText=v=>`Hi ${v.label}! You're invited to the Gursha 9·6·3 challenge.
+const inviteText=v=>`Hi ${v.label}! You're invited to the Gursha 9·6·3 30-day challenge. It's not a quick diet. It's a long-term change in how we eat, move and live.
 
 1. Open ${APP_URL} in Safari or Chrome, not inside TikTok.
 2. Sign in with Google and enter your code: ${showCode(v.id)}
-3. Log your breakfast, lunch and dinner every day for 7 days.
+3. Log your breakfast, lunch and dinner for 30 days. If you miss a day, just carry on.
+4. Say hello in your group chat and help each other.
 
 The code is only for you and works once. 9·6·3 is a rhythm, not a limit. If you're hungry, keep eating. For adults 18+. If you're pregnant or breastfeeding, have diabetes, or have ever had an eating disorder, check with your doctor before you join.`;
 async function copyText(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){toast("Couldn't copy on this phone.")}}
@@ -1320,20 +1359,70 @@ let xSure=""; // kept outside the button, because the list redraws when someone 
 function xBtn(label,ask,run){const x=document.createElement("button");x.textContent="×";x.setAttribute("aria-label",label);if(xSure===label)x.style.color="var(--red)";
   x.onclick=async()=>{if(xSure!==label){xSure=label;x.style.color="var(--red)";toast(ask);setTimeout(()=>{if(xSure===label){xSure="";chalUI()}},4000);return}xSure="";try{await run();toast("Removed")}catch(e){toast("Couldn't remove. Try again.")}};return x}
 function invUI(){const el=$("invList");el.innerHTML="";const inIds=new Set(chRows.map(m=>m.id));
-  invRows.filter(v=>!v.usedBy||!inIds.has(v.usedBy)).sort((a,b)=>a.createdAt-b.createdAt).forEach(v=>{const d=document.createElement("div");d.className="exitem";
+  invRows.filter(v=>(v.group||"1")===adminG&&(!v.usedBy||!inIds.has(v.usedBy))).sort((a,b)=>a.createdAt-b.createdAt).forEach(v=>{const d=document.createElement("div");d.className="exitem";
     d.innerHTML=`<span style="min-width:0;overflow-wrap:anywhere"><b>${esc(v.label)}</b> · <b style="letter-spacing:.06em">${esc(showCode(v.id))}</b><br><span class="note">${v.usedBy?"Left the challenge":"Not used yet"}</span></span>`;
     if(!v.usedBy){const c=document.createElement("button");c.className="mini2";c.textContent="Copy invite";c.onclick=()=>copyText(inviteText(v),"Invite copied. Paste it in a message.");d.appendChild(c)}
     d.appendChild(xBtn("Delete code for "+v.label,"Tap × again to delete this code",()=>FS.doc("invites/"+v.id).delete()));el.appendChild(d)})}
-function chAdminUI(){invUI();const t=todayKey(),y=addDays(t,-1),rows=chRows.map(m=>({...m,now:m.full>=y?m.streak:0,today:m.last>=t}));
+function chAdminUI(){invUI();const t=todayKey(),y=addDays(t,-1),rows=chRows.filter(m=>groupOf(m)===adminG).map(m=>({...m,now:m.full>=y?m.streak:0,today:m.last>=t}));
   rows.sort((a,b)=>a.today-b.today||(a.last<b.last?-1:a.last>b.last?1:0));
   $("chCount").textContent=rows.length+(rows.length===1?" person":" people");const el=$("chList");el.innerHTML="";
-  if(!rows.length){el.innerHTML='<div class="note">No one has joined yet.</div>';return}
+  if(!rows.length){el.innerHTML='<div class="note">No one has joined this group yet.</div>';return}
   rows.forEach(m=>{const d=document.createElement("div");d.className="exitem";
     const when=m.today?"Logged today":m.last===y?"Last logged yesterday":m.last?"Last logged "+new Date(m.last+"T12:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}):"Nothing logged yet";
     d.innerHTML=`<span style="min-width:0;overflow-wrap:anywhere"><b>${esc(m.name)}</b><br><span class="note">${esc(m.now)}-day streak · ${esc(m.days)} full day${m.days===1?"":"s"}<br><b style="color:var(${m.today?"--green":"--red"})">${esc(when)}</b></span></span>`;
     if(!m.today){const c=document.createElement("button");c.className="mini2";c.textContent="Copy reminder";
       c.onclick=()=>copyText(`Hi ${m.name}, how is your day going? Don't forget to log your meals in the Gursha app. If you're hungry, eat. Every meal counts for your streak.`,"Reminder copied. Paste it in a message.");d.appendChild(c)}
     d.appendChild(xBtn("Remove "+m.name+" "+showCode(m.code),"Tap × again to remove "+m.name+" and close their app",async()=>{const b=FS.batch();b.delete(FS.doc("challenge/"+m.id));invRows.filter(v=>v.usedBy===m.id).forEach(v=>b.delete(FS.doc("invites/"+v.id)));await b.commit()}));el.appendChild(d)})}
+
+/* ===== groups and group chat =====
+   A person's group comes from their invite code. Codes and members made before groups existed belong to group 1. */
+function groupOf(m){const v=invRows.find(v=>v.id===m.code);return(v&&v.group)||"1"}
+function grpList(){const l=grpRows.slice().sort((a,b)=>Number(a.id)-Number(b.id));if(!l.some(g=>g.id==="1"))l.unshift({id:"1",name:"Group 1"});return l}
+function grpUI(){if(!IS_OWNER)return;const l=grpList();for(const id of["grpSel","gpSel"]){const el=$(id);el.innerHTML="";l.forEach(g=>{const o=document.createElement("option");o.value=g.id;o.textContent=g.name;el.appendChild(o)});el.value=adminG}
+  $("gpName").textContent=(l.find(g=>g.id===adminG)||l[0]).name}
+function grpPick(id){adminG=id;grpUI();chalUI();chatStart(id)}
+$("grpSel").onchange=e=>grpPick(e.target.value);$("gpSel").onchange=e=>grpPick(e.target.value);
+$("grpNew").onclick=()=>{$("grpBox").hidden=!$("grpBox").hidden;if(!$("grpBox").hidden)$("grpName").focus()};
+$("grpGo").onclick=async()=>{const name=$("grpName").value.trim().slice(0,40);if(!name){toast("Type a name for the group.");return}const l=grpList(),id=String(Math.max(...l.map(g=>Number(g.id)||1))+1);
+  $("grpGo").disabled=true;try{await FS.doc("groups/"+id).set({name,createdAt:Date.now()});if(!grpRows.some(g=>g.id===id))grpRows.push({id,name});$("grpName").value="";$("grpBox").hidden=true;grpPick(id);toast(name+" is ready. New codes go to this group.")}
+  catch(e){$("chMsg").textContent="Couldn't add the group. Publish the new firestore.rules in Firebase, then try again."}$("grpGo").disabled=false};
+
+const chatOn=()=>$("p-group").classList.contains("active")&&!document.hidden,seenKey=()=>"gursha-seen:"+UID+":"+GID;
+async function chatLoad(u){if(IS_OWNER){grpUI();$("gpPick").hidden=false;chatStart(adminG);return}$("gpPick").hidden=true;if(!CHAL)return;
+  const k="gursha-group:"+u.uid;let g=null;try{g=localStorage.getItem(k)}catch(e){}
+  try{const d=await FS.doc("invites/"+CHAL.code).get();if(d.exists)g=d.data().group||"1"}catch(e){}
+  if(UID!==u.uid||!CHAL)return;g=g||"1";try{localStorage.setItem(k,g)}catch(e){}
+  chatStart(g);try{const d=await FS.doc("groups/"+g).get();if(GID===g)$("gpName").textContent=d.exists?d.data().name:"Group 1"}catch(e){$("gpName").textContent="My group"}}
+function chatStop(){if(unsubChat){unsubChat();unsubChat=null}GID=null;chatRows=[];$("navGroup").hidden=true;$("navBar").classList.remove("six");$("chatDot").hidden=true;$("chatList").innerHTML="";
+  if($("p-group").classList.contains("active"))document.querySelector('nav button[data-p="today"]').click()}
+function chatStart(g){if(GID===g&&unsubChat)return;if(unsubChat)unsubChat();GID=g;chatRows=[];$("chatList").innerHTML="";$("chatMsg").textContent="";$("navGroup").hidden=false;$("navBar").classList.add("six");
+  unsubChat=FS.collection("groups/"+g+"/messages").orderBy("at","desc").limit(100).onSnapshot(q=>{if(GID!==g)return;$("chatMsg").textContent="";
+    chatRows=q.docs.map(d=>{const v=d.data({serverTimestamps:"estimate"});return{id:d.id,...v,at:v.at&&v.at.toMillis?v.at.toMillis():Number(v.at)||Date.now()}}).reverse();chatUI(true)},
+    ()=>{unsubChat=null;$("chatMsg").textContent=IS_OWNER?"Can't open the chat. Publish the new firestore.rules in Firebase, then reopen the app.":"The chat can't open right now. Close the app and try again later."})}
+function chatSeen(){const m=chatRows[chatRows.length-1];if(m)try{localStorage.setItem(seenKey(),m.at)}catch(e){}$("chatDot").hidden=true}
+function chatOpen(){chatUI();const l=$("chatList");l.scrollTop=l.scrollHeight;chatSeen()}
+function chatUI(fresh){if(!GID)return;const l=$("chatList"),low=l.scrollHeight-l.scrollTop-l.clientHeight<80,top=l.scrollTop;l.innerHTML="";let day="";
+  if(!chatRows.length)l.innerHTML='<div class="empty" style="margin:auto"><div class="big">👋🏾</div><b>Say hello to your group</b><div class="note">Tell them why you joined.</div></div>';
+  chatRows.forEach(m=>{const t=new Date(m.at),k=t.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});if(k!==day){day=k;const h=document.createElement("div");h.className="chatday";h.textContent=k;l.appendChild(h)}
+    const mine=m.uid===UID,reps=repRows.filter(r=>r.gid===GID&&r.mid===m.id),d=document.createElement("div");d.className="msg"+(mine?" mine":"")+(reps.length?" rep":"");
+    d.innerHTML=`<div class="mh"><b>${esc(m.name)}</b>${m.admin?"<i>Coach</i>":""}<time>${esc(t.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}))}</time></div>${esc(m.text)}`;
+    const a=document.createElement("div");a.className="ma";const btn=(x,f)=>{const b=document.createElement("button");b.type="button";b.textContent=x;b.onclick=f;a.appendChild(b)};
+    if(mine||IS_OWNER)btn(chatSure==="d"+m.id?"Tap again to delete":"Delete",()=>chatTwice("d"+m.id,()=>chatDel(m,reps)));
+    if(!mine&&!IS_OWNER&&!m.admin)btn(chatSure==="r"+m.id?"Tap again to report":"Report",()=>chatTwice("r"+m.id,async()=>{await FS.doc("reports/"+m.id+"_"+UID).set({gid:GID,mid:m.id,by:UID});toast("Thank you. Chef Nek will look at it.")}));
+    if(IS_OWNER&&reps.length)btn("Reported · keep it",async()=>{try{await Promise.all(reps.map(r=>FS.doc("reports/"+r.id).delete()))}catch(e){toast("Couldn't update. Try again.")}});
+    if(a.children.length)d.appendChild(a);l.appendChild(d)});
+  l.scrollTop=low||!fresh&&!top?l.scrollHeight:top;
+  if(chatOn()){if(fresh)chatSeen()}else{let s=0;try{s=Number(localStorage.getItem(seenKey()))||0}catch(e){}const n=chatRows[chatRows.length-1];$("chatDot").hidden=!(repRows.length&&IS_OWNER)&&!(n&&n.uid!==UID&&n.at>s)}}
+function chatTwice(k,run){if(chatSure!==k){chatSure=k;chatUI();setTimeout(()=>{if(chatSure===k){chatSure="";chatUI()}},4000);return}chatSure="";chatUI();run().catch(()=>toast("That didn't work. Try again."))}
+async function chatDel(m,reps){await FS.doc("groups/"+GID+"/messages/"+m.id).delete();if(IS_OWNER)await Promise.all(reps.map(r=>FS.doc("reports/"+r.id).delete()));toast("Message deleted")}
+async function chatForget(uid){const c=FS.collection("groups/"+GID+"/messages");for(;;){const q=await c.where("uid","==",uid).limit(200).get();if(!q.docs.length)return;const b=FS.batch();q.docs.forEach(d=>b.delete(d.ref));await b.commit()}}
+function chatSend(text){text=text.trim().slice(0,500);if(!text||!GID||!UID)return;const g=GID;$("chatMsg").textContent="";
+  const m={uid:UID,name:IS_OWNER?"Chef Nek":CHAL.name,text,at:firebase.firestore.FieldValue.serverTimestamp()};if(IS_OWNER)m.admin=true;
+  const l=$("chatList");l.scrollTop=l.scrollHeight;FS.collection("groups/"+g+"/messages").add(m).catch(()=>{if(!$("chatIn").value)$("chatIn").value=text;$("chatMsg").textContent="Your message didn't send. Try again."});
+  if(!navigator.onLine)toast("You're offline. It will send when you're back.")}
+$("chatForm").addEventListener("submit",e=>{e.preventDefault();const t=$("chatIn").value;$("chatIn").value="";chatSend(t)});
+[["Share my day",()=>{const st=chStats(CHAL?CHAL.joinedAt:"");return`${logged(S.days[todayKey()])?"I logged all three meals today ✅":"I'm still working on today 💪"} ${CHAL?(st.days>=30?st.days+" full days and still going!":"Full days: "+st.days+" of 30."):""}`}],["Well done! 👏"],["Keep going 💪"],["አይዟችሁ! 💚"],["I need some help today 🙏"]].forEach(([t,f])=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=t;b.onclick=()=>{$("chatIn").value=f?f():t;$("chatIn").focus()};$("chatQuick").appendChild(b)});
+document.addEventListener("visibilitychange",()=>{if(chatOn()&&GID)chatSeen()});
 
 /* ===== install to home screen ===== */
 let deferredPrompt=null;
