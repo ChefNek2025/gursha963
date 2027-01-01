@@ -312,6 +312,7 @@ nav button[aria-current="true"]{color:var(--bg);background:var(--ink)}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .sheet h2{font-size:26px}
 .sheet .checks{display:flex;flex-direction:column;gap:10px}
+.am{color:var(--muted);font-family:"Noto Sans Ethiopic","Nyala","Kefa",system-ui,sans-serif;line-height:1.55}
 .sheet label{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 .sheet input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex:none;margin-top:1px}
 .sheet .go{background:var(--accent);color:var(--bg);border-radius:16px;padding:15px;font-weight:800;font-size:16px}
@@ -631,17 +632,19 @@ nav button{font-size:12px;font-weight:800}
   <div class="sheet" role="dialog" aria-labelledby="gT">
     <div class="tilet"></div>
     <img src="/icons/welcome.jpg" alt="A man feeds a laughing woman a gursha" width="900" height="476" style="width:100%;height:auto;border-radius:18px;display:block">
-    <h2 id="gT">Join with your code</h2>
+    <h2 id="gT">Join with your code<br><span lang="am" style="font-size:.72em">በኮድዎ ይግቡ</span></h2>
     <p style="margin:0" id="gTxt">Checking…</p>
+    <p style="margin:0" class="am" lang="am" id="gAm" hidden></p>
     <div class="err" id="gInApp" hidden>You're inside another app, where Google sign-in may not work. Open www.gursha963bites.com in Safari or Chrome.</div>
-    <button class="go" type="button" id="gIn" hidden>Sign in with Google</button>
+    <button class="go" type="button" id="gIn" hidden>Sign in with Google · በGoogle ይግቡ</button>
     <form id="chForm" hidden style="display:flex;flex-direction:column;gap:12px">
-      <div class="field"><label for="chCode">Your code</label><input id="chCode" maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="e.g. ABCD-2345"></div>
-      <div class="field"><label for="chName">First name</label><input id="chName" maxlength="30" autocomplete="given-name"></div>
-      <label><input type="checkbox" id="chOk"><span>I agree to share my first name, streak, days logged and the last day I logged with Chef Nek. My group can see my first name and what I write in the chat. My weight, age, gender and bite counts are not shared.</span></label>
+      <div class="field"><label for="chCode">Your code · ኮድ</label><input id="chCode" maxlength="20" autocapitalize="characters" autocomplete="off" placeholder="e.g. ABCD-2345"></div>
+      <div class="field"><label for="chName">First name · ስም</label><input id="chName" maxlength="30" autocomplete="given-name"></div>
+      <label><input type="checkbox" id="chOk"><span>I agree to share my first name, streak, days logged and the last day I logged with Chef Nek. My group can see my first name and what I write in the chat. My weight, age, gender and bite counts are not shared.<br><span class="am" lang="am">ስሜን፣ ተከታታይ ቀኖቼን (streak)፣ የመዘገብኳቸውን ቀናት ብዛት እና መጨረሻ የመዘገብኩበትን ቀን ለChef Nek ለማጋራት እስማማለሁ። ቡድኔ ስሜን እና በቻት የምጽፈውን ያያል። ክብደቴ፣ ዕድሜዬ፣ ጾታዬ እና የጉርሻ ብዛቴ አይጋራም።</span></span></label>
       <div class="err" id="gErr" role="alert" hidden></div>
-      <button class="go" type="submit" id="chJoin">Join the challenge</button>
+      <button class="go" type="submit" id="chJoin">Join the challenge · ይቀላቀሉ</button>
     </form>
+    <div class="note" id="gNo" hidden><b>No code yet?</b> Comment “ጉርሻ” or GURSHA on Chef Nek's TikTok.<br><span class="am" lang="am"><b>ኮድ የለዎትም?</b> በChef Nek ቲክቶክ ላይ “ጉርሻ” ብለው ኮሜንት ያድርጉ።</span><br><a href="https://www.tiktok.com/@ingrediology19" target="_blank" rel="noopener">TikTok @ingrediology19</a></div>
     <button class="chip" type="button" id="gOut" hidden style="align-self:center">Use a different Google account</button>
   </div>
 </div>
@@ -658,9 +661,12 @@ nav button{font-size:12px;font-weight:800}
     <p style="margin:0"><b>9·6·3 is a rhythm, not a limit.</b> Big breakfast, medium lunch, small dinner. If you are still hungry, keep eating.</p>
     <span class="label">Before you start</span>
     <div class="checks">
-      <label><input type="checkbox" id="ob1"> I am 18 or older.</label>
-      <label><input type="checkbox" id="ob2"> I am not pregnant or breastfeeding, and I don't have diabetes or an eating disorder history, or my doctor has said this is fine for me.</label>
-      <label><input type="checkbox" id="ob3"> I understand this is a habit tracker, not medical advice, and I will eat more if I feel unwell.</label>
+      <label><input type="checkbox" id="ob1"><span>I am 18 or older.<br><span class="am" lang="am">ዕድሜዬ 18 ወይም ከዚያ በላይ ነው።</span></span></label>
+      <label><input type="checkbox" id="ob2"><span>I am not pregnant or breastfeeding, or my doctor has said this is fine for me.<br><span class="am" lang="am">ነፍሰ ጡር አይደለሁም፣ አላጠባም፤ ወይም ሐኪሜ ይህ ለእኔ ችግር እንደሌለው ነግሮኛል።</span></span></label>
+      <label><input type="checkbox" id="ob3"><span>I don't have diabetes, or my doctor has said this is fine for me.<br><span class="am" lang="am">የስኳር በሽታ የለብኝም፤ ወይም ሐኪሜ ይህ ለእኔ ችግር እንደሌለው ነግሮኛል።</span></span></label>
+      <label><input type="checkbox" id="ob4"><span>I have never had an eating disorder, or my doctor has said this is fine for me.<br><span class="am" lang="am">የአመጋገብ ችግር (eating disorder) አጋጥሞኝ አያውቅም፤ ወይም ሐኪሜ ይህ ለእኔ ችግር እንደሌለው ነግሮኛል።</span></span></label>
+      <label><input type="checkbox" id="ob5"><span>I understand this is a habit tracker, not medical advice, and I will eat more if I feel unwell.<br><span class="am" lang="am">ይህ ልማድ መከታተያ እንጂ የሕክምና ምክር እንዳልሆነ ተረድቻለሁ። ካልተመቸኝ ጨምሬ እበላለሁ።</span></span></label>
+      <div class="note" id="obNo">If you can't tick every box, please talk to your doctor before you start.<br><span class="am" lang="am">ሁሉንም ማረጋገጥ ካልቻሉ፣ ከመጀመርዎ በፊት ሐኪምዎን ያማክሩ።</span></div>
     </div>
     <button class="go" id="obGo" disabled>Continue</button>
   </div>
@@ -1027,14 +1033,15 @@ const BADGES=[
  {id:"first",n:"First rhythm day",d:"Log all three meals, from biggest to smallest.",ic:"star",need:1,get:()=>Object.values(S.days).filter(inRhythm).length},
  {id:"s3",n:"3-day streak",d:"Log all three meals, three days in a row.",ic:"flame",need:3,get:bestStreak},
  {id:"s7",n:"Sabat · 7 days",d:"Log all three meals every day for a week.",ic:"seven",need:7,get:bestStreak},
- {id:"s30",n:"Wer · 30 days",d:"Log all three meals every day for a month. This is your lifestyle now.",ic:"moon",need:30,get:bestStreak},
+ {id:"done30",n:"Challenge finished",d:"Log all three meals on 30 days. They don't have to be in a row.",ic:"star",need:30,get:daysLogged},
+ {id:"s30",n:"Wer · 30 in a row",d:"Log all three meals 30 days in a row. An extra challenge, if you want one.",ic:"moon",need:30,get:bestStreak},
  {id:"water",n:"Wuha master",d:"Drink 8 glasses of water in one day.",ic:"drop",need:8,get:()=>Math.max(0,...Object.values(S.days).map(d=>d.water))},
  {id:"buna",n:"Abol Tona Bereka",d:"Five days with exactly 3 cups of buna, no 4th.",ic:"cup",need:5,get:()=>Object.values(S.days).filter(d=>d.coffee===3).length},
  {id:"fruit",n:"Fruit friend",d:"Fruit on the side for 10 days.",ic:"fruit",need:10,get:()=>Object.values(S.days).filter(d=>d.fruit).length},
  {id:"move7",n:"Active week",d:"Hit your daily move goal on 7 days.",ic:"run",need:7,get:()=>Object.values(S.days).filter(d=>(d.ex||0)>=S.exGoal).length},
  {id:"eskista",n:"Eskista spirit",d:"Log Eskista dancing 5 times. Shoulders up!",ic:"dance",need:5,get:()=>Object.values(S.days).reduce((a,d)=>a+(d.exLog||[]).filter(x=>x.a==="eskista").length,0)},
  {id:"cal",n:"Know your gursha",d:"Finish the bite check on the Plan tab.",ic:"hand",need:1,get:()=>S.plate?1:0},
- {id:"weigh",n:"Steady scale",d:"Log your weight 5 times.",ic:"scale",need:5,get:()=>Object.keys(S.weights).length}];
+ {id:"friend",n:"Good friend",d:"Write in your group chat on 5 different days. Cheer someone on!",ic:"hand",need:5,get:()=>Object.keys(S.chatDays||{}).length}];
 function medal(ic,on){const sym={star:'<path d="M32 18l4 9 10 1-7.5 7 2 10L32 40l-8.5 5 2-10L18 28l10-1z" fill="var(--bg)"/>',flame:'<path d="M32 16c6 8 10 12 10 19a10 10 0 0 1-20 0c0-5 3-8 5-11 1 4 3 5 5 5-2-5-1-9 0-13z" fill="var(--bg)"/>',seven:'<text x="32" y="41" text-anchor="middle" font-size="22" font-weight="800" fill="var(--bg)" font-family="var(--f-display)">7</text>',moon:'<path d="M38 18a14 14 0 1 0 8 22 11 11 0 0 1-8-22z" fill="var(--bg)"/>',drop:'<path d="M32 16c6 9 10 14 10 19a10 10 0 0 1-20 0c0-5 4-10 10-19z" fill="var(--bg)"/>',cup:'<path d="M21 26h22l-3 14a4 4 0 0 1-4 3h-8a4 4 0 0 1-4-3z" fill="var(--bg)"/><path d="M28 22c0-2 2-2 2-4M34 22c0-2 2-2 2-4" stroke="var(--bg)" stroke-width="2" fill="none"/>',fruit:'<circle cx="32" cy="35" r="10" fill="var(--bg)"/><path d="M32 25c0-4 3-6 6-6" stroke="var(--bg)" stroke-width="2.5" fill="none"/>',hand:'<ellipse cx="32" cy="33" rx="12" ry="8" fill="var(--bg)" transform="rotate(-20 32 33)"/>',run:'<circle cx="35" cy="19" r="3.5" fill="var(--bg)"/><path d="M28 44l4-10 5 4v8M24 30l6-5 6 2 4 5M32 34l-3-8" stroke="var(--bg)" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',dance:'<circle cx="32" cy="18" r="3.5" fill="var(--bg)"/><path d="M22 22l10 6 10-6M32 28v8l-6 9M32 36l6 9" stroke="var(--bg)" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',scale:'<rect x="19" y="20" width="26" height="24" rx="5" fill="var(--bg)"/><path d="M26 28a6 6 0 0 1 12 0" stroke="var(--accent)" stroke-width="2.5" fill="none"/>'}[ic];
   return`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="var(--accent)"/><circle cx="32" cy="32" r="29" fill="none" stroke="var(--basket2)" stroke-width="3" stroke-dasharray="5 3"/><circle cx="32" cy="32" r="23" fill="none" stroke="var(--bg)" stroke-opacity=".35" stroke-width="1.5"/>${sym}</svg>`}
 function renderBadges(){const el=$("badges");el.innerHTML="";BADGES.forEach(b=>{const v=Math.min(b.get(),b.need),on=v>=b.need;const c=document.createElement("button");c.className="badge"+(on?"":" locked");
@@ -1072,7 +1079,7 @@ function greet(){const h=new Date().getHours();const g=h<12?["እንደምን �
 setInterval(greet,6e4);
 
 /* onboarding */
-const obs=["ob1","ob2","ob3"];obs.forEach(i=>$(i).onchange=()=>$("obGo").disabled=!obs.every(j=>$(j).checked));
+const obs=["ob1","ob2","ob3","ob4","ob5"];obs.forEach(i=>$(i).onchange=()=>$("obGo").disabled=!obs.every(j=>$(j).checked));
 $("obGo").onclick=()=>{S.onboarded=true;S.earned=BADGES.filter(b=>b.get()>=b.need).map(b=>b.id);save();$("onboard").hidden=true;openProfile()};
 
 /* registration: age, gender, weight. Weight goes in S.weights (always in lb) so the Journey chart starts from it */
@@ -1231,6 +1238,7 @@ function mergeStates(local,cloud,newPhone){
   days(other).forEach(([k,d])=>{const c=out.days[k];if(!c||(dayUsed(d)||d.at)&&((d.at||0)>(c.at||0)||(!dayUsed(c)&&!c.at)))out.days[k]=d});
   out.weights={...Object.fromEntries(wts(other)),...Object.fromEntries(wts(base))};
   if(newPhone)Object.assign(out.weights,Object.fromEntries(wts(local)));
+  out.chatDays={...(whole(other)&&!ex&&other.chatDays||{}),...(whole(base)&&base.chatDays||{})};
   out.earned=[...new Set([...(whole(base)?base.earned||[]:[]),...(whole(other)&&!ex?other.earned||[]:[])])];
   out.profile=(whole(base)&&base.profile)||(whole(other)&&other.profile)||null;
   out.sample=!!(whole(base)&&base.sample);
@@ -1301,7 +1309,8 @@ function gateUI(){const u=signedIn(),c=getAccess();
   const wait=!authKnown||(u&&!chKnown),off=typeof firebase==="undefined"||!navigator.onLine;
   $("gIn").hidden=wait||!!u;$("chForm").hidden=wait||!u;$("gOut").hidden=!u;
   $("gInApp").hidden=!/musical_ly|BytedanceWebview|TikTok|Instagram|FBAN|FBAV/i.test(navigator.userAgent);
-  $("gTxt").textContent=wait?(off?"Connect to the internet to enter.":"Checking…"):u?`Signed in as ${u.email||"your Google account"}. Enter the code Chef Nek gave you.`:"Not a quick diet. A long-term change in how you eat, move and live. The app is open to challenge members only: sign in with Google, then enter the code Chef Nek gave you."}
+  $("gTxt").textContent=wait?(off?"Connect to the internet to enter.":"Checking…"):u?`Signed in as ${u.email||"your Google account"}. Enter the code Chef Nek gave you.`:"Not a quick diet. A long-term change in how you eat, move and live. The app is open to challenge members only: sign in with any Google account, then enter the code Chef Nek gave you.";
+  $("gAm").hidden=wait;$("gNo").hidden=wait;$("gAm").textContent=u?"Chef Nek የሰጠዎትን ኮድ ያስገቡ።":"ይህ ጊዜያዊ ዳይት አይደለም፤ የሕይወት ለውጥ ነው። በማንኛውም የGoogle (Gmail) አካውንት ይግቡ፤ ከዚያ Chef Nek የሰጠዎትን ኮድ ያስገቡ።"}
 const addDays=(k,n)=>{const t=new Date(k+"T12:00");t.setDate(t.getDate()+n);return iso(t)};
 function chStats(from){const D=S.sample?Object.fromEntries(Object.entries(S.days).filter(([k,d])=>d.at)):S.days,ks=Object.keys(D).sort(),any=ks.filter(k=>{const d=D[k];return d.b+d.l+d.d>0}),full=ks.filter(k=>logged(D[k]));
   return{streak:streak(D),days:full.filter(k=>k>=from).length,last:any[any.length-1]||"",full:full[full.length-1]||""}}
@@ -1436,7 +1445,7 @@ async function chatDel(m,reps){await FS.doc("groups/"+GID+"/messages/"+m.id).del
 async function chatForget(uid){const c=FS.collection("groups/"+GID+"/messages");for(;;){const q=await c.where("uid","==",uid).limit(200).get();if(!q.docs.length)return;const b=FS.batch();q.docs.forEach(d=>b.delete(d.ref));await b.commit()}}
 function chatSend(text){text=text.trim().slice(0,500);if(!text||!GID||!UID)return;const g=GID;$("chatMsg").textContent="";
   const m={uid:UID,name:IS_OWNER?"Chef Nek":CHAL.name,text,at:firebase.firestore.FieldValue.serverTimestamp()};if(IS_OWNER)m.admin=true;
-  const l=$("chatList");l.scrollTop=l.scrollHeight;FS.collection("groups/"+g+"/messages").add(m).catch(()=>{if(!$("chatIn").value)$("chatIn").value=text;$("chatMsg").textContent="Your message didn't send. Try again."});
+  const l=$("chatList");l.scrollTop=l.scrollHeight;FS.collection("groups/"+g+"/messages").add(m).then(()=>{const k=todayKey();if(!(S.chatDays||{})[k]){S.chatDays={...S.chatDays,[k]:1};save();checkBadges()}}).catch(()=>{if(!$("chatIn").value)$("chatIn").value=text;$("chatMsg").textContent="Your message didn't send. Try again."});
   if(!navigator.onLine)toast("You're offline. It will send when you're back.")}
 $("chatForm").addEventListener("submit",e=>{e.preventDefault();const t=$("chatIn").value;$("chatIn").value="";chatSend(t)});
 [["Share my day",()=>{const st=chStats(CHAL?CHAL.joinedAt:"");return`${logged(S.days[todayKey()])?"I logged all three meals today ✅":"I'm still working on today 💪"} ${CHAL?(st.days>=30?st.days+" full days and still going!":"Full days: "+st.days+" of 30."):""}`}],["Well done! 👏"],["Keep going 💪"],["አይዟችሁ! 💚"],["I need some help today 🙏"]].forEach(([t,f])=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=t;b.onclick=()=>{$("chatIn").value=f?f():t;$("chatIn").focus()};$("chatQuick").appendChild(b)});
